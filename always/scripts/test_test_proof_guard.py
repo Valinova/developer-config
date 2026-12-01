@@ -125,7 +125,7 @@ def main() -> None:
         # The repository is the one the command moves into, not the session's directory.
         if claude_decision(f"cd {tests} && gh pr create --title x --body y", str(repos["code"])) != "deny":
             failures.append("a leading cd selects the repository")
-        for name in ("a.test.tsx", "pkg/a.spec.js", "pkg/test_a.py", "pkg/a_test.go"):
+        for name in ("a.test.tsx", "lib/a.db-test.ts", "pkg/a.spec.js", "pkg/test_a.py", "pkg/a_test.go"):
             repo = make_repo(root / name.replace("/", "-"), {name: "x\n"})
             if claude_decision("gh pr create --fill", str(repo)) != "deny":
                 failures.append(f"{name} counts as a test file")
@@ -133,7 +133,7 @@ def main() -> None:
     if failures:
         print("\n".join(failures))
         raise SystemExit(1)
-    print(f"ok: {len(CASES) * 3 + 7} cases")
+    print(f"ok: {len(CASES) * 3 + 8} cases")
 
 
 if __name__ == "__main__":

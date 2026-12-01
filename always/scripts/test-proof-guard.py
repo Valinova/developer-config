@@ -24,7 +24,7 @@ BASE_FLAG = re.compile(r"(?:^|\s)(?:-B|--base)[=\s]+(?P<base>\S+)")
 BODY_FILE = re.compile(r"(?:^|\s)(?:-F|--body-file)[=\s]+(?P<path>\S+)")
 PROOF_HEADING = re.compile(r"^\s*#{1,6}\s*Test proof\b", re.IGNORECASE | re.MULTILINE)
 # File-name conventions only: helpers and fixtures under a tests/ folder are not tests.
-TEST_FILE = re.compile(r"(?:\.(?:test|spec|vitest)\.[a-z]+|(?:^|/)test_[^/]+\.py|_test\.(?:py|go|rb))$")
+TEST_FILE = re.compile(r"(?:[.-](?:test|spec|vitest)\.[a-z]+|(?:^|/)test_[^/]+\.py|_test\.(?:py|go|rb))$")
 
 SHELL_TOOLS = {"Bash", "bash", "run_terminal_command", "run_terminal_cmd", "run_command"}
 
