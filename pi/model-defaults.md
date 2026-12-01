@@ -19,8 +19,14 @@ still apply.
 ## Pi seat
 
 - The session model is the machine's local config (`model-selection.md`
-  "Harness seats"). Each `subagent` dispatch's model follows the same
-  two-family rule.
+  "Harness seats").
+- Default `subagent` seats in Pi use the `openai-codex` subscription route
+  (avoiding metered OpenRouter unless the user explicitly selects it):
+  **Sol** (`openai-codex/gpt-6.2-sol` or latest Sol in the catalog) for
+  medium/standard difficulty, and **Astra** (`openai-codex/gpt-6.2-astra` or
+  latest Astra in the catalog) for higher difficulty, with effort rungs from
+  `model-selection.md` "Harness seats". Cross-family review rules still apply
+  when the author is a Codex model.
 - Native Anthropic on Pi bills the API: an `anthropic/…` `subagent` runs only
   when the user names it, and the subscription-only Opus rule in canonical
   "Harness seats" does not authorize it.
