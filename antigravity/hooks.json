@@ -15,6 +15,10 @@
           {
             "type": "command",
             "command": "python3 \"$HOME/Development/developer-config/always/scripts/issue-bar-guard.py\""
+          },
+          {
+            "type": "command",
+            "command": "python3 \"$HOME/Development/developer-config/always/scripts/test-proof-guard.py\""
           }
         ]
       }

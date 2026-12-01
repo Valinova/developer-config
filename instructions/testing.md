@@ -88,7 +88,8 @@ not ban approved live proof.
 ## Authoring gate
 
 Before adding or changing a test, answer all five; a missing answer means don't
-write it yet:
+write it yet. A rewrite, consolidation or move is a change: the surviving test
+is seen failing again.
 
 1. **What behaviour or contract does it protect?** Name it in the user's or the
    API's terms, not the function's.
@@ -111,8 +112,11 @@ write it yet:
 The answers are recorded where a reviewer finds them: the test title names
 the behaviour; one comment per test or table names the regression and why
 existing coverage misses it; the seen-failing evidence (the case, how failure
-was induced, the failure observed) goes in the commit message or PR
-description. A reviewer who can't find them treats the test as unjustified.
+was induced, the failure observed) goes in the PR description under a
+`Test proof` heading, citing by SHA any commit message that already carries
+it. `test-proof-guard.py` denies `gh pr create` without that heading when the
+branch changes a test file (why: rationale.md#test-proof). A reviewer who
+can't find them treats the test as unjustified.
 
 A test that would break under a behaviour-preserving refactor asserts
 implementation. Rewrite it at the owning boundary before landing it.
@@ -137,7 +141,7 @@ Ordinary isolation fixes (reset, teardown, cleanup) need no upstream defect.
 - *Table-drive repetition.* N near-identical `it()`s over one arranged result → `it.each` with titled rows.
 - *No source-text assertions.* `readFileSync` + `toContain`/regex over production source executes nothing. Drift guards are lint rules or render assertions, not tests.
 - *Don't pin values, bugs, clocks, or one-shots.* No test asserts a constant's or default's value; test what it bounds. A known bug gets `it.fails` with its issue ID; dropping its test instead needs a surviving guard or evidence the protection is unnecessary. No real elapsed-time wait decides pass/fail; fake timers for provider delays are fine. Code with one run of remaining life (a backfill, a pre-deploy shim) is checked by that run's read-back, not a permanent test (a destructive migration may add a cheap rehearsal test that retires with it); a compatibility test for stored legacy data names its retirement condition.
-- *Honest negatives and names.* A negative control must fail for the guard it names, not an unrelated rejection. A test name must not promise more than its input exercises.
+- *Honest negatives and names.* A negative control must fail for the guard it names, not an unrelated rejection. A test name must not promise more than its input exercises. A fixture value standing for a domain member (a role, a status, a currency) is a real member of that type, typed so the compiler refuses an invented one.
 
 ## Plan-time rule (agentplan / execute-plan / longrun)
 
@@ -150,7 +154,9 @@ diff check (`workflows/execute-plan.md` "Phase loop"), not at the next audit.
 
 ## Pruning existing tests
 
-A broader sweep needs my request; no blanket deletion. Within a change, a proven
+A broader sweep needs my request; no blanket deletion. A sweep rewrites a test
+only when it cannot fail or guards a contract that must never lose its proof;
+a rewrite for shape alone costs more proof than it returns. Within a change, a proven
 workflow may replace lower-level tests when it demonstrably catches the same
 material failures, and its run triggers include changes to the protected owner.
 A test is deleted only with its evidence recorded: what it can

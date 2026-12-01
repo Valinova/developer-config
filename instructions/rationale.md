@@ -176,6 +176,23 @@ found one behaviour tested 3–6x across files, pinned defaults, and a
 wall-clock race guard: the doctrine existed, but no review step read past
 "Shapes to refuse".
 
+### test-proof
+
+A 2026-11-29 whole-suite audit rewrote 742 tests under the full doctrine. An
+opposite-family read found 146 of them (1 in 5) weaker, hollow or lost, and
+breaking the code on purpose found 11 that could not fail; the authors' own
+checks had passed every one. The usual defect was an expected value that still
+came from the code under test, and a fixture role no role type contained
+(98 uses) that read as "no role" and let permission tests pass for the wrong
+reason. The seen-failing rule already existed, with its evidence allowed in
+any commit message, and the audited repo's line-count ratchet accepted growth
+on a free-text commit trailer: 252 of 845 commits carried one while 440
+commits added 92,931 test lines in nine weeks. A rule that asks for a reason
+gets a reason. `test-proof-guard.py` stops the hand at PR creation, the one
+moment every branch passes, and puts the evidence where the reviewer reads.
+It checks that the section exists, never what it says: content is the
+reviewer's, and a hook that parsed it would be gamed or noisy.
+
 ## git-operations.md
 
 ### branch-switches
