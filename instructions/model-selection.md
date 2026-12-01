@@ -10,7 +10,7 @@ next unit derives its own. Hard model-specific constraints below still apply.
 The roster and the shared policy (effort, reviewer selection) are canonical
 here. `codex-delegation.md` owns briefs, native Codex mechanics, and shared CLI
 lifecycle; other harness mechanics — IDs, provider routing, sandbox limits —
-live in `grok/`, `pi/`, and `hermes/model-defaults.md`. Hermes paths and auth
+live in `antigravity/`, `grok/`, `pi/`, and `hermes/model-defaults.md`. Hermes paths and auth
 doctrine live in `coding-orchestration.md`.
 
 Every session starts in one of two families, by harness. Inside a range, the
@@ -53,7 +53,8 @@ task's complexity picks the rung; complex work takes the higher side.
   instruction the `Agent` tool's `effort` parameter requires. The session's
   own effort and `always/settings.json` `effortLevel` are transient TUI state,
   never the baseline (why: rationale.md#session-effort).
-- **Pi** dispatches default to DeepSeek Flash @ `high`; **Hermes** runs its
+- **Pi** (`pi -p`) dispatches default to DeepSeek Flash @ `high` (Pi's own
+  `subagent` defaults live in `pi/model-defaults.md`); **Hermes** runs its
   machine's local default. Both follow the cross-family rule.
 - **Any other model runs only when the user names it or gives guidance for
   it**, never as a default seat, a cost saving, or an extra opinion.

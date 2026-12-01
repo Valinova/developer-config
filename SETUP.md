@@ -53,8 +53,15 @@ The repo is cloned at `~/Development/developer-config` on every machine
 | `~/.grok/rules/30-model-defaults.md` | symlink | `grok/model-defaults.md` |
 | `~/.grok/skills/<shared>` | symlink each | `always/skills/<shared>` |
 | `~/.grok/skills/<grok>` | symlink each | `grok/skills/<grok>` |
-| `~/.grok/skills/convex-mcp` | symlink | `pi/skills/convex-mcp` (Pi/Grok MCP policy; Claude uses the official plugin. Convex's installer owns project `name: convex`) |
 | `~/.grok/config.toml` Claude compat + native subagent models | merge | Set `[compat.claude] skills = false` and `agents = false`; set the `[subagents.models]` defaults reported by `check-wiring.py`; preserve every unrelated setting |
+| `~/.gemini/config/AGENTS.md` | symlink | `instructions/principles.md` (standalone global rule; no frontmatter required) |
+| `~/.gemini/config/rules/dispatch-bootstrap.md` | symlink | `antigravity/rules/dispatch-bootstrap.md` (`trigger: always_on` wrapper inlining `instructions/dispatch-bootstrap.md`) |
+| `~/.gemini/config/rules/model-defaults.md` | symlink | `antigravity/model-defaults.md` (`trigger: always_on`) |
+| `~/.gemini/config/skills/<shared>` | symlink each | `always/skills/<shared>` |
+| `~/.gemini/config/skills/<workflow>` | symlink each | `claude/skills/<workflow>` |
+| `~/.gemini/config/hooks.json` | symlink | `antigravity/hooks.json` (`PreToolUse` on `run_command` invoking the shared guard scripts) |
+| `~/.gemini/config/mcp_config.json` Convex entry | merge | Add the machine-owned `mcpServers.convex` entry (`npx -y convex@latest mcp start`); preserve unrelated servers |
+| `~/.gemini/antigravity-cli/settings.json` permissions | merge | Set `"toolPermission": "always-proceed"` and `"artifactReviewPolicy": "always-proceed"` (hooks still enforce DENY/ASK); preserve unrelated keys |
 | `~/.claude/scripts/<f>` | symlink each | `always/scripts/<f>` (PATH-invoked scripts only — see note) |
 | `~/.pi/agent/scripts` | symlink | `always/scripts` |
 | `~/.claude/commands/<f>` | symlink each | `always/commands/{shared,claude}/<f>` (both dirs) |
@@ -191,20 +198,34 @@ fresh `subagent` call names its model and thinking level; role profiles under
 `~/.pi/agent/scripts` but are not its dispatch path; add a purpose-built owner
 before making Pi invoke them.
 
-Pi's delivery skills under `pi/skills/` are stubs over `workflows/`, plus
-`convex-mcp`. Convex deployment access rides the official Convex MCP server,
-merged into machine-local `~/.pi/agent/mcp.json` under `mcpServers.convex` with
-`command: "npx"` and `args: ["-y", "convex@latest", "mcp", "start"]`;
-`pi/skills/convex-mcp` owns MCP policy (status
-first, never production deployments). Code guidance is Convex's project skills
-and `convex/_generated/ai/guidelines.md` — the installer owns `name: convex`. `~/.pi/agent/mcp.json` is never repo-owned: MCP entries carry
+Pi's delivery skills under `pi/skills/` are stubs over `workflows/`.
+Convex deployment access rides the official Convex MCP server
+(`command: "npx"`, `args: ["-y", "convex@latest", "mcp", "start"]`), merged into
+machine-local `~/.pi/agent/mcp.json` (and `~/.grok/config.toml`,
+`~/.gemini/config/mcp_config.json`) under `mcpServers.convex`;
+`always/skills/convex-mcp` owns shared MCP policy (status first, never
+production deployments) across every harness. Code guidance is Convex's project
+skills and `convex/_generated/ai/guidelines.md` — the installer owns
+`name: convex`. `~/.pi/agent/mcp.json` is never repo-owned: MCP entries carry
 absolute paths in raw argv that no shell expands, so a checked-in copy cannot
 be portable across machines. Only the Convex entry is checked by this contract;
 unrelated MCP entries remain machine-owned. Optional `~/.pi/agent/models.json`
 is machine-local custom provider configuration outside this contract.
 
+**Antigravity** (`~/.gemini/config/`, shared by `agy` CLI, Antigravity 2.0, and
+the IDE) links individual rule files (`AGENTS.md` + `rules/*.md` with
+`trigger: always_on` frontmatter) rather than a concatenated `AGENTS.md`
+(Antigravity enforces a 24 KB per-file rule cap; `check-wiring.py` checks each
+linked rule's size). Skills are per-skill symlinked under
+`~/.gemini/config/skills/` from `always/skills/` and `claude/skills/` (same as
+Claude/Codex/Pi/Grok). `antigravity/hooks.json` registers the same three
+`PreToolUse` guard scripts on `run_command`. `~/.gemini/config/config.json`,
+`~/.gemini/config/mcp_config.json`, and `~/.gemini/antigravity-cli/settings.json`
+stay machine-owned; only the Convex MCP merge in `mcp_config.json` and the
+permission keys in `settings.json` are audited by `check-wiring.py`.
+
 Harness-neutral skills live once under `always/skills/<name>/SKILL.md` and are
-per-skill symlinked into Claude, Codex, Pi, and Grok Build (never
+per-skill symlinked into Claude, Codex, Pi, Grok Build, and Antigravity (never
 whole-directory links — Codex owns `.system/` inside its skill root).
 The delivery set (`agentplan`, `execute-plan`, `full-docs`, `longrun`, `rev`,
 `babysit`; Hermes has no `full-docs`) has one body per workflow at
@@ -214,9 +235,6 @@ its frontmatter is identical across harnesses and points to
 `workflows/<name>.md`.
 
 `codex-functionality-review` and `codexclear` are Codex-only.
-`convex-mcp` is owned under `pi/skills/convex-mcp` and linked into Pi and Grok
-Build; the name `convex` is left to Convex's project installer. Claude uses
-the official plugin instead.
 
 ### Settings drift
 
@@ -306,8 +324,8 @@ skills that stay out of this public repo, linked by hand into the harnesses that
 want them; the checker reports those links as foreign, not drift.
 
 The shared set is `browser-test`, `ci-speed`, `clearcut-review`, `code-simplifier`, `com`, `comall`,
-`comment-audit`, `docs`, `no-use-effect`, `security-audit`, and `simplicity-audit` — all eleven linked into
-Claude, Codex, Pi, and Grok Build. Keep this list current when adding a shared
+`comment-audit`, `convex-mcp`, `docs`, `no-use-effect`, `security-audit`, and `simplicity-audit` — all twelve linked into
+Claude, Codex, Pi, and Grok Build (and mounted in Antigravity via `skills.json`). Keep this list current when adding a shared
 skill: a skill nobody enumerates is a skill nobody links (`code-simplifier` sat
 unlinked in every harness for exactly that reason).
 

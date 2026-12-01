@@ -148,5 +148,34 @@ ok = got == "allow"
 failures += not ok
 print(f"{'ok  ' if ok else 'FAIL'} [grok non-shell tool ignored] → {got} (want allow)")
 
+
+def run_agy(command: str, tool: str = "run_command") -> str:
+    proc = subprocess.run(
+        [sys.executable, str(HOOK)],
+        input=json.dumps(
+            {"toolCall": {"id": "t1", "name": tool, "args": {"CommandLine": command}}, "cwd": "/"}
+        ),
+        text=True,
+        capture_output=True,
+        check=True,
+    )
+    parsed = json.loads(proc.stdout)
+    return parsed["decision"]
+
+
+print("\nAntigravity toolCall envelope")
+for mode, command, expected in CASES:
+    if mode == "bypassPermissions":
+        continue
+    got = run_agy(command)
+    ok = got == expected
+    failures += not ok
+    print(f"{'ok  ' if ok else 'FAIL'} [agy] {command!r:62} → {got} (want {expected})")
+
+got = run_agy("git stash", tool="read_file")
+ok = got == "allow"
+failures += not ok
+print(f"{'ok  ' if ok else 'FAIL'} [agy non-shell tool ignored] → {got} (want allow)")
+
 print(f"\n{failures} failure(s)")
 sys.exit(1 if failures else 0)

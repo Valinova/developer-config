@@ -38,19 +38,22 @@ always/
   scripts/        Dispatch wrappers (Codex, Claude, Pi), Grok ACP runner, hook
                   guards, wiring and private-terms checkers, reap-orphan-mcp.sh (runaway reaper).
   commands/       Slash-command / prompt entry points: shared/, claude/, pi/.
-  skills/         Harness-neutral skills linked into Claude, Codex, Pi, and Grok
-                  Build: ci-speed, clearcut-review, code-simplifier, com,
-                  comall, comment-audit, docs, no-use-effect, security-audit,
+  skills/         Harness-neutral skills linked into Claude, Codex, Pi, Grok
+                  Build, and Antigravity: browser-test, ci-speed,
+                  clearcut-review, code-simplifier, com, comall, comment-audit,
+                  convex-mcp, docs, no-use-effect, security-audit,
                   simplicity-audit.
   mcp/            On-demand MCP server definitions (Playwright).
   settings.json   User-global ~/.claude/settings.json.
-claude/skills/    Claude stubs over workflows/.
+antigravity/      model-defaults.md (Antigravity card), rules/ (always_on
+                  wrappers), hooks.json (PreToolUse guards).
+claude/skills/    Claude stubs over workflows/ (also linked into Antigravity).
 codex/            AGENTS.md (generated principles + dispatch bootstrap), permissions.md and
                   command-safety.rules (automatic review; unrecoverable + Doppler prd blocks); skills/:
                   stubs over workflows/ plus Codex-only skills.
 grok/             model-defaults.md (Grok Build card); skills/: stubs over workflows/.
 pi/               model-defaults.md (Pi card), settings, subagents, role agents,
-                  extensions + tests; skills/: stubs over workflows/ plus convex-mcp.
+                  extensions + tests; skills/: stubs over workflows/.
 hermes/           model-defaults.md; skills/: the /longrun family stubs; scripts/.
 coderabbit/       Canonical CodeRabbit path-instruction snippets, copied per repo.
 ```

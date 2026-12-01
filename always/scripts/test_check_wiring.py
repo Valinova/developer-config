@@ -110,6 +110,18 @@ class MergeTests(unittest.TestCase):
                             '"args":["-y","convex@latest","mcp","start"]}}}')
             self.assertFalse(MODULE.audit_pi_mcp(root))
 
+    def test_agy_mcp_and_rule_size_checks(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.assertTrue(MODULE.audit_json_mcp(root, "mcp_config.json"))
+            (root / "mcp_config.json").write_text(
+                '{"mcpServers":{"convex":{"command":"npx",'
+                '"args":["-y","convex@latest","mcp","start"]}}}'
+            )
+            self.assertFalse(MODULE.audit_json_mcp(root, "mcp_config.json"))
+        repo = Path(SPEC.origin).resolve().parents[2]
+        self.assertFalse(MODULE.audit_agy_rule_sizes(repo))
+
 
 class CatalogTests(unittest.TestCase):
     # An approved ID the installed Codex CLI cannot list, or a catalog that

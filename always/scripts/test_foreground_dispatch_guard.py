@@ -78,6 +78,12 @@ def grok_decision(background: bool, command: str, tool: str = "run_terminal_comm
     return parsed["decision"]
 
 
+def agy_decision(command: str, tool: str = "run_command") -> str:
+    parsed = invoke({"toolCall": {"id": "t1", "name": tool, "args": {"CommandLine": command}}})
+    assert parsed and "decision" in parsed, parsed
+    return parsed["decision"]
+
+
 failures = 0
 
 
@@ -92,9 +98,12 @@ for background, command, expected in CASES:
     mode = "bg" if background else "fg"
     check(f"claude {mode} {command!r}", claude_decision(background, command), expected)
     check(f"grok {mode} {command!r}", grok_decision(background, command), expected)
+    if background:
+        check(f"agy {command!r}", agy_decision(command), expected)
 
 check("non-shell tool ignored", claude_decision(False, "codex-exec.sh t b", tool="Read"), "allow")
 check("grok non-shell tool ignored", grok_decision(False, "codex-exec.sh t b", tool="read_file"), "allow")
+check("agy non-shell tool ignored", agy_decision("codex-exec.sh t b", tool="read_file"), "allow")
 
 print(f"\n{failures} failure(s)")
 sys.exit(1 if failures else 0)

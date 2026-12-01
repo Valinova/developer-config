@@ -31,6 +31,7 @@ HARNESSES = (
     ("Codex", ".codex", ".codex"),
     ("Pi", ".pi/agent", ".pi/agent"),
     ("Grok", ".grok", ".grok"),
+    ("Antigravity", ".gemini/config", ".gemini/config"),
     ("Hermes", ".hermes", ".hermes/skills"),
 )
 
@@ -59,7 +60,12 @@ LINKS = {
         "rules/10-git-operations.md": "instructions/git-operations.md",
         "rules/05-dispatch-bootstrap.md": "instructions/dispatch-bootstrap.md",
         "rules/30-model-defaults.md": "grok/model-defaults.md",
-        "skills/convex-mcp": "pi/skills/convex-mcp",
+    },
+    "Antigravity": {
+        "AGENTS.md": "instructions/principles.md",
+        "rules/dispatch-bootstrap.md": "antigravity/rules/dispatch-bootstrap.md",
+        "rules/model-defaults.md": "antigravity/model-defaults.md",
+        "hooks.json": "antigravity/hooks.json",
     },
     "Hermes": {
         "scripts/sync-soul-principles.py": "hermes/scripts/sync-soul-principles.py",
@@ -89,6 +95,7 @@ DIRECTORIES = {
         ("prompts", "always/commands/pi"),
     ),
     "Grok": (("skills", "always/skills"), ("skills", "grok/skills")),
+    "Antigravity": (("skills", "always/skills"), ("skills", "claude/skills")),
     "Hermes": (("skills/software-development", "hermes/skills"),),
 }
 
@@ -269,8 +276,11 @@ def audit_settings(root, settings):
     return findings
 
 
-def audit_pi_mcp(root):
-    path = root / "mcp.json"
+AGY_RULE_MAX_BYTES = 24_000
+
+
+def audit_json_mcp(root, filename):
+    path = root / filename
     if not path.is_file():
         return [("MISSING", path, "SETUP.md Convex MCP entry", "absent")]
     try:
@@ -280,6 +290,47 @@ def audit_pi_mcp(root):
     return [("MCP", path, "mcpServers.convex." + key, "absent or different")
             for key, expected in CONVEX_MCP.items()
             if config_value(config, "mcpServers", "convex", key) != expected]
+
+
+def audit_pi_mcp(root):
+    return audit_json_mcp(root, "mcp.json")
+
+
+def audit_agy_cli_settings(home):
+    path = home / ".gemini/antigravity-cli/settings.json"
+    if not path.is_file():
+        return [("MISSING", path, "SETUP.md Antigravity CLI settings merge", "absent")]
+    try:
+        config = json.loads(path.read_text())
+    except ValueError:
+        return [("MERGE", path, "valid JSON", "invalid JSON")]
+    expected = {
+        "toolPermission": "always-proceed",
+        "artifactReviewPolicy": "always-proceed",
+    }
+    return [
+        ("MERGE", path, '{} = "{}"'.format(key, want), "absent or different")
+        for key, want in expected.items()
+        if config.get(key) != want
+    ]
+
+
+def audit_agy_rule_sizes(repo):
+    findings = []
+    for live, source in LINKS["Antigravity"].items():
+        if not (live == "AGENTS.md" or live.startswith("rules/")):
+            continue
+        path = repo / source
+        if path.is_file():
+            size = path.stat().st_size
+            if size > AGY_RULE_MAX_BYTES:
+                findings.append((
+                    "RULE_SIZE",
+                    path,
+                    "<= {} bytes (Antigravity per-file cap)".format(AGY_RULE_MAX_BYTES),
+                    "{} bytes".format(size),
+                ))
+    return findings
 
 
 CODEX_SOURCES = (
@@ -327,6 +378,10 @@ def main(home=None, repo=None):
             findings.extend(audit_settings(root, settings))
         if harness == "Pi":
             findings.extend(audit_pi_mcp(root))
+        if harness == "Antigravity":
+            findings.extend(audit_json_mcp(root, "mcp_config.json"))
+            findings.extend(audit_agy_cli_settings(home))
+            findings.extend(audit_agy_rule_sizes(repo))
         errors = [item for item in findings if item[0] not in ("FOREIGN", "INFO")]
         info = [item for item in findings if item[0] in ("FOREIGN", "INFO")]
         print("{}: {}".format(harness, "{} finding(s)".format(len(errors))

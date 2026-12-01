@@ -52,17 +52,26 @@ DISPATCH_AT_COMMAND_POSITION = re.compile(
 COMMAND_AFTER_DISPATCH = re.compile(r"[;&|]|\n\s*\S")
 
 
-SHELL_TOOLS = {"Bash", "bash", "run_terminal_command", "run_terminal_cmd"}
+SHELL_TOOLS = {"Bash", "bash", "run_terminal_command", "run_terminal_cmd", "run_command"}
 
 
-def envelope(data: dict) -> tuple[str, dict, bool]:
-    grok = "toolName" in data or "toolInput" in data
-    if grok:
-        return data.get("toolName") or "", data.get("toolInput") or {}, True
-    return data.get("tool_name") or "", data.get("tool_input") or {}, False
+def envelope(data: dict) -> tuple[str, dict, str]:
+    if isinstance(data.get("toolCall"), dict):
+        tc = data["toolCall"]
+        args = tc.get("args") or {}
+        tool_input = dict(args)
+        if "CommandLine" in args and "command" not in tool_input:
+            tool_input["command"] = args["CommandLine"]
+        return tc.get("name") or "", tool_input, "agy"
+    if "toolName" in data or "toolInput" in data:
+        return data.get("toolName") or "", data.get("toolInput") or {}, "grok"
+    return data.get("tool_name") or "", data.get("tool_input") or {}, "claude"
 
 
-def deny(reason: str, *, grok: bool = False) -> None:
+def deny(reason: str, *, dialect: str = "claude") -> None:
+    if dialect == "agy":
+        print(json.dumps({"decision": "deny", "reason": reason}))
+        sys.exit(0)
     payload = {
         "hookSpecificOutput": {
             "hookEventName": "PreToolUse",
@@ -70,7 +79,7 @@ def deny(reason: str, *, grok: bool = False) -> None:
             "permissionDecisionReason": reason,
         }
     }
-    if grok:
+    if dialect == "grok":
         payload["decision"] = "deny"
         payload["reason"] = reason
     print(json.dumps(payload))
@@ -79,15 +88,21 @@ def deny(reason: str, *, grok: bool = False) -> None:
 
 def main() -> None:
     data = json.load(sys.stdin)
-    tool_name, tool_input, grok = envelope(data)
+    tool_name, tool_input, dialect = envelope(data)
 
     if tool_name not in SHELL_TOOLS:
+        if dialect == "agy":
+            print(json.dumps({"decision": "allow"}))
         sys.exit(0)
 
     command = tool_input.get("command", "")
     match = DISPATCH_AT_COMMAND_POSITION.search(command)
+    # Antigravity's run_command auto-backgrounds after WaitMsBeforeAsync (no
+    # foreground SIGTERM timeout), so treat it as backgrounded while still
+    # blocking chained commands after dispatch.
     background = (
-        tool_input.get("run_in_background") is True
+        dialect == "agy"
+        or tool_input.get("run_in_background") is True
         or tool_input.get("background") is True
     )
 
@@ -101,8 +116,10 @@ def main() -> None:
                 "shell is still alive (e.g. waiting), the detached worker dies "
                 "with it (2026-07-27 incident). Dispatch alone, then attach "
                 "codex-wait.sh in a SEPARATE Bash call.",
-                grok=grok,
+                dialect=dialect,
             )
+        if dialect == "agy":
+            print(json.dumps({"decision": "allow"}))
         sys.exit(0)
 
     if match:
@@ -114,7 +131,7 @@ def main() -> None:
             "timeout SIGTERMs the process group and can kill the dispatch in its "
             "pre-detach window. Re-issue as a background call with the dispatch "
             "as the final command, and attach codex-wait.sh in a SEPARATE call.",
-            grok=grok,
+            dialect=dialect,
         )
 
     sys.exit(0)

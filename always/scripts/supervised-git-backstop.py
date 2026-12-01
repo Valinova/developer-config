@@ -142,30 +142,44 @@ ASK_MATCHERS = [(re.compile(CMD_POSITION + p), reason) for p, reason in ASK_PATT
 # Claude Code: tool_name / tool_input / permission_mode (snake_case).
 # Grok Build: toolName / toolInput / permissionMode (camelCase); shell tool is
 # run_terminal_command (matcher "Bash" still fires via Grok's alias).
-SHELL_TOOLS = {"Bash", "bash", "run_terminal_command", "run_terminal_cmd"}
+# Antigravity: toolCall.name ("run_command") / toolCall.args.CommandLine.
+SHELL_TOOLS = {"Bash", "bash", "run_terminal_command", "run_terminal_cmd", "run_command"}
 
 
-def envelope(data: dict) -> tuple[str, str, dict, bool]:
-    grok = "toolName" in data or "toolInput" in data
-    if grok:
+def envelope(data: dict) -> tuple[str, str, dict, str]:
+    if isinstance(data.get("toolCall"), dict):
+        tc = data["toolCall"]
+        args = tc.get("args") or {}
+        tool_input = dict(args)
+        if "CommandLine" in args and "command" not in tool_input:
+            tool_input["command"] = args["CommandLine"]
+        return (tc.get("name") or "", "", tool_input, "agy")
+    if "toolName" in data or "toolInput" in data:
         return (
             data.get("toolName") or "",
             data.get("permissionMode") or "",
             data.get("toolInput") or {},
-            True,
+            "grok",
         )
     return (
         data.get("tool_name") or "",
         data.get("permission_mode") or "",
         data.get("tool_input") or {},
-        False,
+        "claude",
     )
 
 
-def respond(decision: str, reason: str, *, grok: bool = False) -> None:
+def respond(decision: str, reason: str, *, dialect: str = "claude") -> None:
+    if dialect == "agy":
+        payload = {"decision": decision}
+        if reason:
+            payload["reason"] = reason
+        print(json.dumps(payload))
+        sys.exit(0)
     # Claude reads hookSpecificOutput.permissionDecision. Grok reads top-level
     # decision and has no hook-ask: supervised ask-tier becomes deny there so
     # the model must get conversational approval (bypass still skips ask-tier).
+    grok = dialect == "grok"
     grok_decision = "deny" if grok and decision == "ask" else decision
     payload = {
         "hookSpecificOutput": {
@@ -214,9 +228,11 @@ def core_find_delete(command: str, cwd: str) -> bool:
 
 def main() -> None:
     data = json.load(sys.stdin)
-    tool_name, permission_mode, tool_input, grok = envelope(data)
+    tool_name, permission_mode, tool_input, dialect = envelope(data)
 
     if tool_name not in SHELL_TOOLS:
+        if dialect == "agy":
+            respond("allow", "", dialect=dialect)
         sys.exit(0)
 
     command = tool_input.get("command", "")
@@ -227,17 +243,17 @@ def main() -> None:
             "deny",
             "Bare force-push is never allowed: it can clobber a parallel "
             "session's push. Use --force-with-lease (git-operations.md).",
-            grok=grok,
+            dialect=dialect,
         )
 
     for segment in SEGMENT_SPLIT.split(command):
         for matcher, reason in DENY_MATCHERS:
             if matcher.search(segment):
-                respond("deny", reason + DENY_ADVICE, grok=grok)
+                respond("deny", reason + DENY_ADVICE, dialect=dialect)
         if ABSOLUTE_RM.search(segment):
-            respond("deny", "/bin/rm skips the rm guard; use plain `rm`, which it checks.", grok=grok)
+            respond("deny", "/bin/rm skips the rm guard; use plain `rm`, which it checks.", dialect=dialect)
     if core_find_delete(command, data.get("cwd") or ""):
-        respond("deny", "find -delete on a core path is never allowed." + DENY_ADVICE, grok=grok)
+        respond("deny", "find -delete on a core path is never allowed." + DENY_ADVICE, dialect=dialect)
 
     # Ask tier — supervised modes only. bypassPermissions is the user's opt-in
     # for autonomous runs; the harness ignores hook `ask` there anyway, and
@@ -248,8 +264,10 @@ def main() -> None:
     for segment in SEGMENT_SPLIT.split(command):
         for matcher, reason in ASK_MATCHERS:
             if matcher.search(segment):
-                respond("ask", reason, grok=grok)
+                respond("ask", reason, dialect=dialect)
 
+    if dialect == "agy":
+        respond("allow", "", dialect=dialect)
     sys.exit(0)
 
 

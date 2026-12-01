@@ -61,21 +61,33 @@ def grok_decision(command: str, tool: str = "run_terminal_command") -> str:
     return parsed["decision"]
 
 
+def agy_decision(command: str, tool: str = "run_command") -> str:
+    parsed = invoke({"toolCall": {"id": "t1", "name": tool, "args": {"CommandLine": command}}})
+    assert parsed and "decision" in parsed, parsed
+    return parsed["decision"]
+
+
 def main() -> None:
     failures = []
     for command, expected in CASES:
-        for harness, decide in (("claude", claude_decision), ("grok", grok_decision)):
+        for harness, decide in (
+            ("claude", claude_decision),
+            ("grok", grok_decision),
+            ("agy", agy_decision),
+        ):
             got = decide(command)
             if got != expected:
                 failures.append(f"[{harness}] {command!r}: expected {expected}, got {got}")
 
     if claude_decision("gh issue create --title x --body y", tool="Read") != "allow":
         failures.append("non-shell tools are ignored")
+    if agy_decision("gh issue create --title x --body y", tool="read_file") != "allow":
+        failures.append("agy non-shell tools are ignored")
 
     if failures:
         print("\n".join(failures))
         raise SystemExit(1)
-    print(f"ok: {len(CASES) * 2 + 1} cases")
+    print(f"ok: {len(CASES) * 3 + 2} cases")
 
 
 if __name__ == "__main__":

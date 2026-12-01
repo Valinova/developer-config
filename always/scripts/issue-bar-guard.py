@@ -29,7 +29,7 @@ API_ISSUES_WRITE = re.compile(
 API_WRITE_FLAG = re.compile(r"(?:^|\s)(?:-X\s*POST|--method[=\s]+POST|-[fF]\b|--(?:raw-)?field\b|--input\b)")
 API_ISSUES_PATH = re.compile(r"/issues(?=[\"'\s]|$)")
 
-SHELL_TOOLS = {"Bash", "bash", "run_terminal_command", "run_terminal_cmd"}
+SHELL_TOOLS = {"Bash", "bash", "run_terminal_command", "run_terminal_cmd", "run_command"}
 
 REASON = (
     "Issue bar (instructions/issues.md): before filing, check that it is observed "
@@ -43,14 +43,23 @@ REASON = (
 )
 
 
-def envelope(data: dict) -> tuple[str, dict, bool]:
-    grok = "toolName" in data or "toolInput" in data
-    if grok:
-        return data.get("toolName") or "", data.get("toolInput") or {}, True
-    return data.get("tool_name") or "", data.get("tool_input") or {}, False
+def envelope(data: dict) -> tuple[str, dict, str]:
+    if isinstance(data.get("toolCall"), dict):
+        tc = data["toolCall"]
+        args = tc.get("args") or {}
+        tool_input = dict(args)
+        if "CommandLine" in args and "command" not in tool_input:
+            tool_input["command"] = args["CommandLine"]
+        return tc.get("name") or "", tool_input, "agy"
+    if "toolName" in data or "toolInput" in data:
+        return data.get("toolName") or "", data.get("toolInput") or {}, "grok"
+    return data.get("tool_name") or "", data.get("tool_input") or {}, "claude"
 
 
-def deny(reason: str, *, grok: bool = False) -> None:
+def deny(reason: str, *, dialect: str = "claude") -> None:
+    if dialect == "agy":
+        print(json.dumps({"decision": "deny", "reason": reason}))
+        sys.exit(0)
     payload = {
         "hookSpecificOutput": {
             "hookEventName": "PreToolUse",
@@ -58,7 +67,7 @@ def deny(reason: str, *, grok: bool = False) -> None:
             "permissionDecisionReason": reason,
         }
     }
-    if grok:
+    if dialect == "grok":
         payload["decision"] = "deny"
         payload["reason"] = reason
     print(json.dumps(payload))
@@ -77,12 +86,16 @@ def files_issue(command: str) -> bool:
 
 def main() -> None:
     data = json.load(sys.stdin)
-    tool_name, tool_input, grok = envelope(data)
+    tool_name, tool_input, dialect = envelope(data)
     if tool_name not in SHELL_TOOLS:
+        if dialect == "agy":
+            print(json.dumps({"decision": "allow"}))
         sys.exit(0)
     command = tool_input.get("command", "")
     if files_issue(command) and not BAR_MARK.search(command):
-        deny(REASON, grok=grok)
+        deny(REASON, dialect=dialect)
+    if dialect == "agy":
+        print(json.dumps({"decision": "allow"}))
     sys.exit(0)
 
 
