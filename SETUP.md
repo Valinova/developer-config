@@ -252,13 +252,15 @@ diff review they are not findings, and a commit leaves their hunks unstaged. The
 `always/settings.json` and `packages` in `pi/settings.json`; a plain-copy
 `~/.claude/settings.json` is compared on those blocks alone.
 
-To keep the noise out of `git status`, set
-`git update-index --skip-worktree <file>` on both files per machine
-(`git ls-files -v` shows `S`). It is whole-file: owned-key edits stop showing
-too, and a pull that changes the file refuses. To edit or take upstream
-changes: `--no-skip-worktree`, `git checkout -- <file>`, pull or edit and
-commit, then re-set the bit. Without the bit, drop the drift hunks
-(`git add -p`) when committing other settings changes.
+`model`, `effortLevel` and `modelSettings` never reach git: `.gitattributes`
+runs `always/settings.json` through `always/scripts/settings-clean-filter.py`,
+which drops them. Wire the filter once per clone:
+`git config filter.claude-local-settings.clean "python3 always/scripts/settings-clean-filter.py"`.
+A pull that changes the file resets those keys to Claude Code's defaults;
+re-run `/model` or `/effort`. Other drift still shows in `git status`; leave
+its hunks unstaged (`git add -p`) when committing settings changes.
+`pi/settings.json` instead takes `git update-index --skip-worktree` per
+machine; lift it (`--no-skip-worktree`) to edit or pull changes to that file.
 
 ### MCP servers load on demand
 
