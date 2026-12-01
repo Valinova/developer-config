@@ -21,7 +21,7 @@ task's complexity picks the rung; complex work takes the higher side.
 | Orchestrate | Opus or Fable, the user's `/model` pick | Astra |
 | Mechanical (retrieval, recon, a tail with an exact spec) | Sonnet @ `medium`–`high` | Sol @ `medium`–`high` |
 | Work (implement, research, docs fold, judged exploration) | Opus, fresh native `Agent` @ `medium`–`high` | Sol @ `high`–`xhigh`; Astra @ `medium`–`high` when long-horizon, cross-cutting, or a Sol pass failed the gate |
-| Browser walk (why: rationale.md#opus-browser-walks) | Opus (Sonnet for a purely scripted walk) @ `medium` | — |
+| Browser walk, when delegated per `browser-test` (why: rationale.md#opus-browser-walks) | Opus (Sonnet for a purely scripted walk) @ `medium` | — |
 | Review, contained | Sol @ `high`–`xhigh`, Codex wrappers | Opus @ `high`, `claude -p` |
 | Review, complex or cross-cutting | Astra @ `high`–`xhigh` | Fable @ `high` with nested Opus discovery |
 
