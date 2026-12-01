@@ -174,49 +174,14 @@ dispatch_and_wait() {
   codex exec --sandbox workspace-write --dangerously-bypass-hook-trust "${CODEX_MODEL_OVERRIDES[@]}" --json "$(cat "$BRIEF")" </dev/null > "$LOG_PATH" 2>&1
 }
 
-# Background mode: the worker (codex + close-event writer) is re-parented
-# into ITS OWN SESSION via a python os.setsid() shim (macOS has no setsid
-# binary), so it survives any kill of the caller's process group — the
-# 2026-07-16 foreground-timeout incident AND the 2026-07-27 incident where
-# a stopped Claude Code background task killed two detached runs mid-pass.
-# The close-event/post-run logic rides into the detached bash via
-# `export -f`. Do NOT replace this with `set -m`: job control inside this
-# no-tty command substitution killed the dispatched job and hung the
-# wrapper on first field use (2026-07-16, second incident same day).
+# Background mode: worker re-parented into its own session via detach_setsid so
+# it survives kills of the caller's process group on Linux/WSL and macOS alike
+# (2026-07-16, 2026-07-27 incidents). Do NOT use `set -m` (2026-07-16).
 dispatch_background() {
-  export TASK BRIEF LOG_PATH REPO_ROOT MODEL EFFORT SERVICE_TIER
-  # CODEX_REGISTRY_PATH is already exported by lib/codex-registry.sh.
-  export CODEX_REGISTRY_LIB CODEX_SOURCE
+  export MODEL EFFORT SERVICE_TIER CODEX_REGISTRY_LIB CODEX_SOURCE
   export -f register_close registry_append write_post_run_summary \
             write_post_run_summary_file extract_session_id
-  python3 - <<'PY'
-import os, sys
-
-pid = os.fork()
-if pid > 0:
-    print(pid)
-    sys.exit(0)
-
-os.setsid()
-devnull_r = os.open(os.devnull, os.O_RDONLY)
-devnull_w = os.open(os.devnull, os.O_WRONLY)
-os.dup2(devnull_r, 0)
-os.dup2(devnull_w, 1)
-os.dup2(devnull_w, 2)
-
-worker = r'''
-if codex exec --sandbox workspace-write --dangerously-bypass-hook-trust \
-    -c "model=${MODEL}" \
-    -c "model_reasoning_effort=${EFFORT}" \
-    -c "service_tier=${SERVICE_TIER}" \
-    --json "$(cat "$BRIEF")" </dev/null > "$LOG_PATH" 2>&1; then
-  register_close "closed"
-else
-  register_close "failed" "codex exec returned non-zero"
-fi
-'''
-os.execv('/bin/bash', ['bash', '-c', worker])
-PY
+  detach_setsid 'if codex exec --sandbox workspace-write --dangerously-bypass-hook-trust -c "model=${MODEL}" -c "model_reasoning_effort=${EFFORT}" -c "service_tier=${SERVICE_TIER}" --json "$(cat "$BRIEF")" </dev/null > "$LOG_PATH" 2>&1; then register_close "closed"; else register_close "failed" "codex exec returned non-zero"; fi'
 }
 
 register_start

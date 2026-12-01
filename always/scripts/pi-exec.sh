@@ -146,36 +146,16 @@ write_post_run_summary() {
 # hang is codex-specific, but the redirect is harmless and also surfaces
 # fast auth/startup failures instead of a wait).
 
-PI_FLAGS=(
-  -p --mode json
-  --provider "$PROVIDER"
-  --model "$MODEL"
-  --thinking "$THINKING"
-)
-
 dispatch_and_wait() {
-  pi "${PI_FLAGS[@]}" "$(cat "$BRIEF")" </dev/null > "$LOG_PATH" 2>&1
+  pi -p --mode json --provider "$PROVIDER" --model "$MODEL" --thinking "$THINKING" "$(cat "$BRIEF")" </dev/null > "$LOG_PATH" 2>&1
 }
 
-# Background mode: a subshell runs pi, then writes the close event when it
-# exits. if/else avoids the inherited `set -e` killing the subshell before
-# the close event runs. CAUTION — the detached run shares the caller's
-# process group: dispatch from a timeout-safe shell (Claude Code:
-# run_in_background), same as codex-exec.sh.
+# Background mode: detach into its own session (detach_setsid) so the worker
+# survives kills of the caller's process group on Linux/WSL and macOS alike.
 dispatch_background() {
-  # The detached subshell's stdout/stderr MUST be redirected away: this
-  # function is called inside a command substitution, and a backgrounded
-  # child holding the substitution's pipe open (1) blocks the "background"
-  # dispatch until pi exits and (2) pollutes $PID with register_close's
-  # echo output (observed 2026-07-20 on the first smoke test).
-  (
-    if pi "${PI_FLAGS[@]}" "$(cat "$BRIEF")" </dev/null > "$LOG_PATH" 2>&1; then
-      register_close "closed"
-    else
-      register_close "failed" "pi -p returned non-zero"
-    fi
-  ) >/dev/null 2>&1 &
-  echo $!
+  export PROVIDER MODEL THINKING
+  export -f dispatch_and_wait extract_session_id register_close write_post_run_summary
+  detach_setsid 'if dispatch_and_wait; then register_close "closed"; else register_close "failed" "pi -p returned non-zero"; fi'
 }
 
 register_start

@@ -138,34 +138,16 @@ register_entry() {
 
 # ---- dispatch ----
 
-PI_FLAGS=(
-  -p --mode json
-  --session "$SESSION_ID"
-  --provider "$PROVIDER"
-  --model "$MODEL"
-  --thinking "$THINKING"
-)
-
 dispatch_and_wait() {
-  pi "${PI_FLAGS[@]}" "$(cat "$BRIEF")" </dev/null > "$LOG_PATH" 2>&1
+  pi -p --mode json --session "$SESSION_ID" --provider "$PROVIDER" --model "$MODEL" --thinking "$THINKING" "$(cat "$BRIEF")" </dev/null > "$LOG_PATH" 2>&1
 }
 
-# CAUTION — the detached run shares the caller's process group; dispatch
-# from a timeout-safe shell (Claude Code: run_in_background).
+# Background mode: detach into its own session (detach_setsid) so the worker
+# survives kills of the caller's process group on Linux/WSL and macOS alike.
 dispatch_background() {
-  # stdout/stderr redirected away — a backgrounded child holding the
-  # command substitution's pipe open blocks dispatch until pi exits and
-  # pollutes $PID (see pi-exec.sh dispatch_background).
-  (
-    if pi "${PI_FLAGS[@]}" "$(cat "$BRIEF")" </dev/null > "$LOG_PATH" 2>&1; then
-      register_entry "resume_closed"
-      write_post_run_summary "closed"
-    else
-      register_entry "resume_failed" "pi -p resume returned non-zero"
-      write_post_run_summary "failed"
-    fi
-  ) >/dev/null 2>&1 &
-  echo $!
+  export SESSION_ID PROVIDER MODEL THINKING
+  export -f dispatch_and_wait register_entry write_post_run_summary
+  detach_setsid 'if dispatch_and_wait; then register_entry "resume_closed"; write_post_run_summary "closed"; else register_entry "resume_failed" "pi -p resume returned non-zero"; write_post_run_summary "failed"; fi'
 }
 
 register_entry "resume_started"

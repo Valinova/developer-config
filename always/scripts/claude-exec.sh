@@ -153,39 +153,27 @@ write_post_run_summary() {
 
 # ---- dispatch ----
 
-CLAUDE_FLAGS=(
-  -p
-  --model "$MODEL"
-  --effort "$EFFORT"
-  --output-format stream-json --verbose
-  --dangerously-skip-permissions
-)
+PREV=""
 if [[ "$RESUME" == "yes" ]]; then
   PREV="$(previous_session_id)"
   if [[ -z "$PREV" ]]; then
     echo "claude-exec.sh: --resume requested but no session id captured for task '$TASK'" >&2
     exit 5
   fi
-  CLAUDE_FLAGS+=(--resume "$PREV")
 fi
 
 run_claude() {
-  ( cd "$REPO_ROOT" && claude "${CLAUDE_FLAGS[@]}" "$(cat "$BRIEF")" </dev/null > "$LOG_PATH" 2>&1 )
+  local flags=(-p --model "$MODEL" --effort "$EFFORT" --output-format stream-json --verbose --dangerously-skip-permissions)
+  [[ "$RESUME" == "yes" ]] && flags+=(--resume "$PREV")
+  ( cd "$REPO_ROOT" && claude "${flags[@]}" "$(cat "$BRIEF")" </dev/null > "$LOG_PATH" 2>&1 )
 }
 
-# Background: the detached subshell shares the caller's process group, so
-# dispatch from a run_in_background Bash call with this as the FINAL command
-# (foreground-dispatch-guard.py enforces it). Redirect the subshell's output
-# away so the command substitution returns immediately with the pid only.
+# Background: detach into its own session (detach_setsid) so the worker
+# survives kills of the caller's process group on Linux/WSL and macOS alike.
 dispatch_background() {
-  (
-    if run_claude; then
-      register_close "closed"
-    else
-      register_close "failed" "claude -p returned non-zero"
-    fi
-  ) >/dev/null 2>&1 &
-  echo $!
+  export MODEL EFFORT RESUME PREV
+  export -f run_claude claude_final_message extract_session_id register_close write_post_run_summary
+  detach_setsid 'if run_claude; then register_close "closed"; else register_close "failed" "claude -p returned non-zero"; fi'
 }
 
 register_start

@@ -21,6 +21,7 @@
 #   count_type_events <log>          stream-json lines ('{"type":...') in a log
 #   pi_final_message                 last pi turn_end text in $LOG_PATH
 #   write_shell_post_run <out> <title> <status> <final-fn> [meta-line ...]
+#   detach_setsid <worker-script>    fork+setsid into caller's $BASH, print pid
 #   health_check <pid> <max-wait> <count-fn> <noun> [stall-hint]   (exits)
 #   resume_liveness_check <pid> <count-fn>                         (exits)
 #   wait_main <registry> <failed-alternation> <failure-label> "$@" (exits)
@@ -108,6 +109,33 @@ write_shell_post_run() {
   echo "$WRAPPER: post-run summary → $out"
 }
 
+# Re-parent a background worker into its own POSIX session via python3
+# os.fork() + os.setsid() (portable across Linux, WSL, and macOS, which has no
+# setsid binary), exec-ing the caller's exact $BASH so `export -f` functions
+# match across bash 3.2 and bash 5+. Survives any kill of the caller's process
+# group (2026-07-16, 2026-07-27, 2026-12-01 incidents). Prints the leader PID.
+detach_setsid() {
+  export WRAPPER="${WRAPPER:-}" AGENT="${AGENT:-}" TASK BRIEF LOG_PATH REPO_ROOT REGISTRY="${REGISTRY:-}"
+  export -f registry_line resume_event_status pi_final_message \
+            _post_run_git_section write_shell_post_run
+  python3 - "$BASH" "$1" <<'PY'
+import os, sys
+
+pid = os.fork()
+if pid > 0:
+    print(pid)
+    sys.exit(0)
+
+os.setsid()
+devnull_r = os.open(os.devnull, os.O_RDONLY)
+devnull_w = os.open(os.devnull, os.O_WRONLY)
+os.dup2(devnull_r, 0)
+os.dup2(devnull_w, 1)
+os.dup2(devnull_w, 2)
+os.execv(sys.argv[1], ['bash', '-c', sys.argv[2]])
+PY
+}
+
 # First-event check after a background dispatch: a healthy agent emits its
 # first stream event at once, so this normally clears on the first poll; it
 # exists to surface hangs and auth/startup failures instead of a silent wait.
@@ -144,10 +172,8 @@ health_check() {
       exit 4
     fi
   done
-  # A codex worker is its own session/group leader (setsid): kill the whole
-  # group so the codex child dies with the leader. A claude/pi worker is a
-  # plain subshell, never a group leader, so the group kill fails and the
-  # plain kill runs.
+  # Every detached worker is its own session/group leader (detach_setsid): kill
+  # the whole group so the agent child dies with the leader.
   kill -- "-$pid" 2>/dev/null || kill "$pid" 2>/dev/null || true
   register_close "stalled" "no ${noun}s within ${max_wait}s${hint}"
   echo "$WRAPPER: task '$TASK' stalled — no ${noun}s within ${max_wait}s. Killed pid $pid. See $LOG_PATH" >&2

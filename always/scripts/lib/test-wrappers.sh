@@ -171,11 +171,13 @@ await_exit() {
   for i in $(seq 1 100); do kill -0 "$pid" 2>/dev/null || return 0; "$REAL_SLEEP" 0.1; done
   fail "worker $pid still running after 10s"
 }
-# Kill fake agents still alive (a stalled claude/pi child outlives the killed
-# wrapper subshell by design); all pids here were self-recorded by the fakes.
-reap_fakes() {
-  local pid
-  for pid in $(cat "$FAKE_DIR/pids"); do kill "$pid" 2>/dev/null || true; done
+assert_all_fakes_reaped() {
+  local i p alive
+  for i in $(seq 1 50); do
+    alive=""; for p in $(cat "$FAKE_DIR/pids"); do kill -0 "$p" 2>/dev/null && alive=1; done
+    [[ -z "$alive" ]] && return 0; "$REAL_SLEEP" 0.1
+  done
+  fail "$1: the group kill left the agent child alive"
 }
 
 # Section body of a post-run file: lines after the header, inside the fence.
@@ -256,11 +258,30 @@ RC=0; ( cd "$REPO" && PATH="$SAFE" bash "$CE" "$ID-x" "$BRIEF" ) >/dev/null 2>&1
 assert_eq "$RC" "3" "claude CLI missing"
 pass "usage (1), missing brief (2), missing CLI (3)"
 
+# Dispatch inside a fresh process group and SIGTERM that group as soon as the
+# wrapper exits — simulating a harness (Antigravity run_command, stopped bg
+# shell) reaping the caller's process group right after dispatch returns 0.
+run_reaped_pg() {
+  local label="$1"; shift
+  run "$label" python3 - "$@" <<'PY'
+import os, signal, subprocess, sys
+p = subprocess.Popen(sys.argv[1:], start_new_session=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+out, err = p.communicate()
+try:
+    os.killpg(p.pid, signal.SIGTERM)
+except ProcessLookupError:
+    pass
+sys.stdout.buffer.write(out)
+sys.stderr.buffer.write(err)
+sys.exit(p.returncode)
+PY
+}
+
 t="$ID-c4"
-FAKE_LINGER=2 run c4-bg bash "$CE" "$t" "$BRIEF"
+FAKE_LINGER=2 run_reaped_pg c4-bg bash "$CE" "$t" "$BRIEF"
 assert_eq "$RC" "0" "claude bg rc"
 pid=$(worker_pid); [[ -n "$pid" ]] || fail "no pid in: $OUT"
-run c4-wait bash "$SCRIPTS/claude-wait.sh" "$t" 30
+run c4-wait bash "$SCRIPTS/claude-wait.sh" "$t" 5
 assert_eq "$RC" "0" "claude-wait on bg run"
 await_exit "$pid"
 assert_eq "$(reg "$CLAUDE_REG" "$t" | cut -d' ' -f5-6)" "event=start cwd=$REPO_TOP
@@ -268,17 +289,17 @@ event=session_captured session_id=$CLAUDE_SID
 event=close status=closed" "claude bg registry"
 check_post_run "/tmp/claude-$t.post-run.md" "$t" "claude-exec post-run summary" closed \
   "## Final assistant message" "CLAUDE DONE"
-pass "background run: health check passes, worker closes, wait returns 0"
+pass "background run: survives caller process-group kill (setsid), closes, wait returns 0"
 
 t="$ID-c5"
 FAKE_MODE=stall run c5-stall bash "$CE" "$t" "$BRIEF"
 assert_eq "$RC" "4" "claude stall rc"
 await_exit "$(worker_pid)"
-reap_fakes
+assert_all_fakes_reaped "claude stall"
 assert_eq "$(reg "$CLAUDE_REG" "$t" | tail -1)" \
   "ts=TS agent=claude source=claude-code task=$t event=close status=stalled session_id= reason=no events within 45s" "claude stalled close"
 assert_eq "$(reg "$CLAUDE_REG" "$t" | wc -l | tr -d ' ')" "2" "claude stall lines"
-pass "no events within the check window: worker killed, stalled close (4)"
+pass "no events within the check window: whole worker group killed, stalled close (4)"
 
 t="$ID-c6"
 FAKE_MODE=silent run c6-silent bash "$CE" "$t" "$BRIEF"
@@ -384,7 +405,7 @@ CODEX_REGISTRY_PATH="$T/none.jsonl" run xr-noreg bash "$XR" "$t" "$BRIEF"; asser
 pass "usage (1), missing brief (2), missing CLI (3 exec / 4 resume), no session or registry (3)"
 
 t="$ID-x3"
-FAKE_LINGER=2 run x3-bg bash "$XE" "$t" "$BRIEF"
+FAKE_LINGER=2 run_reaped_pg x3-bg bash "$XE" "$t" "$BRIEF"
 assert_eq "$RC" "0" "codex bg rc"
 pid=$(worker_pid)
 run x3-wait bash "$SCRIPTS/codex-wait.sh" "$t" 30
@@ -395,7 +416,7 @@ event=session_captured status=running
 event=close status=closed" "codex bg registry"
 check_post_run "/tmp/codex-$t.post-run.md" "$t" "codex-exec post-run summary" closed \
   "## Final agent_message" "CODEX DONE"
-FAKE_LINGER=2 run x3-bg-resume bash "$XR" "$t" "$BRIEF"
+FAKE_LINGER=2 run_reaped_pg x3-bg-resume bash "$XR" "$t" "$BRIEF"
 assert_eq "$RC" "0" "codex bg resume rc"
 assert_has "$OUT" "session $CODEX_SID" "codex bg resume names the session"
 pid=$(worker_pid)
@@ -409,11 +430,7 @@ t="$ID-x4"
 FAKE_MODE=stall run x4-stall bash "$XE" "$t" "$BRIEF"
 assert_eq "$RC" "4" "codex stall rc"
 await_exit "$(worker_pid)"
-for i in $(seq 1 50); do
-  alive=""; for p in $(cat "$FAKE_DIR/pids"); do kill -0 "$p" 2>/dev/null && alive=1; done
-  [[ -z "$alive" ]] && break; "$REAL_SLEEP" 0.1
-done
-[[ -z "$alive" ]] || fail "codex stall: the group kill left the codex child alive"
+assert_all_fakes_reaped "codex stall"
 assert_eq "$(reg "$CODEX_REG" "$t" | tail -1 | cut -d' ' -f5-)" \
   "event=close status=stalled session_id= reason=no JSON events within 45s (likely stdin hang) log_path=/tmp/codex-$t.log" "codex stalled close"
 pass "stall: whole worker group killed (codex child included), stalled close (4)"
@@ -485,7 +502,7 @@ HOME="$T/emptyhome" run pr-noreg bash "$PR" "$t" "$BRIEF"; assert_eq "$RC" "3" "
 pass "usage (1), missing brief (2), missing CLI (3 exec / 4 resume), no session or registry (3)"
 
 t="$ID-p3"
-FAKE_LINGER=2 run p3-bg bash "$PE" "$t" "$BRIEF"
+FAKE_LINGER=2 run_reaped_pg p3-bg bash "$PE" "$t" "$BRIEF"
 assert_eq "$RC" "0" "pi bg rc"
 pid=$(worker_pid)
 run p3-wait bash "$SCRIPTS/pi-wait.sh" "$t" 30
@@ -493,7 +510,7 @@ assert_eq "$RC" "0" "pi-wait on bg run"
 await_exit "$pid"
 check_post_run "/tmp/pi-$t.post-run.md" "$t" "pi-exec post-run summary" closed \
   "## Final assistant message" "PI DONE"
-FAKE_LINGER=2 run p3-bg-resume bash "$PR" "$t" "$BRIEF"
+FAKE_LINGER=2 run_reaped_pg p3-bg-resume bash "$PR" "$t" "$BRIEF"
 assert_eq "$RC" "0" "pi bg resume rc"
 pid=$(worker_pid)
 run p3-wait-resume bash "$SCRIPTS/pi-wait.sh" "$t" 30
@@ -504,13 +521,13 @@ event=session_captured
 event=close
 event=resume_started
 event=resume_closed" "pi bg exec + resume lines"
-pass "background exec and resume close; pi-wait returns 0 for each"
+pass "background exec and resume survive caller process-group kill (setsid) and close"
 
 t="$ID-p4"
 FAKE_MODE=stall run p4-stall bash "$PE" "$t" "$BRIEF"
 assert_eq "$RC" "4" "pi stall rc"
 await_exit "$(worker_pid)"
-reap_fakes
+assert_all_fakes_reaped "pi stall"
 assert_eq "$(reg "$PI_REG" "$t" | tail -1 | cut -d' ' -f5-)" \
   "event=close status=stalled session_id= reason=no JSON events within 45s" "pi stalled close"
 

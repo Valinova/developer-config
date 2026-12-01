@@ -187,48 +187,13 @@ dispatch_and_wait() {
   codex exec resume --dangerously-bypass-hook-trust "${CODEX_MODEL_OVERRIDES[@]}" --json "$SESSION_ID" "$(cat "$BRIEF")" </dev/null > "$LOG_PATH" 2>&1
 }
 
-# Background mode: worker re-parented into ITS OWN SESSION via a python
-# os.setsid() shim so it survives kills of the caller's process group
-# (2026-07-16 foreground-timeout and 2026-07-27 stopped-background-task
-# incidents — see codex-exec.sh dispatch_background). Close-event logic
-# rides into the detached bash via `export -f`. Do NOT add `set -m` here:
-# it killed the job and hung the wrapper on first field use (2026-07-16).
+# Background mode: worker re-parented into its own session via detach_setsid so
+# it survives kills of the caller's process group on Linux/WSL and macOS alike.
 dispatch_background() {
-  export TASK BRIEF LOG_PATH REPO_ROOT MODEL EFFORT SERVICE_TIER SESSION_ID
-  # CODEX_REGISTRY_PATH is already exported by lib/codex-registry.sh.
-  export CODEX_REGISTRY_LIB CODEX_SOURCE
-  export -f register_entry resume_event_status registry_append write_post_run_summary \
+  export MODEL EFFORT SERVICE_TIER SESSION_ID CODEX_REGISTRY_LIB CODEX_SOURCE
+  export -f register_entry registry_append write_post_run_summary \
             write_post_run_summary_file extract_session_id
-  python3 - <<'PY'
-import os, sys
-
-pid = os.fork()
-if pid > 0:
-    print(pid)
-    sys.exit(0)
-
-os.setsid()
-devnull_r = os.open(os.devnull, os.O_RDONLY)
-devnull_w = os.open(os.devnull, os.O_WRONLY)
-os.dup2(devnull_r, 0)
-os.dup2(devnull_w, 1)
-os.dup2(devnull_w, 2)
-
-worker = r'''
-if codex exec resume --dangerously-bypass-hook-trust \
-    -c "model=${MODEL}" \
-    -c "model_reasoning_effort=${EFFORT}" \
-    -c "service_tier=${SERVICE_TIER}" \
-    --json "$SESSION_ID" "$(cat "$BRIEF")" </dev/null > "$LOG_PATH" 2>&1; then
-  register_entry "resume_closed"
-  write_post_run_summary "closed"
-else
-  register_entry "resume_failed" "codex exec resume returned non-zero"
-  write_post_run_summary "failed"
-fi
-'''
-os.execv('/bin/bash', ['bash', '-c', worker])
-PY
+  detach_setsid 'if codex exec resume --dangerously-bypass-hook-trust -c "model=${MODEL}" -c "model_reasoning_effort=${EFFORT}" -c "service_tier=${SERVICE_TIER}" --json "$SESSION_ID" "$(cat "$BRIEF")" </dev/null > "$LOG_PATH" 2>&1; then register_entry "resume_closed"; write_post_run_summary "closed"; else register_entry "resume_failed" "codex exec resume returned non-zero"; write_post_run_summary "failed"; fi'
 }
 
 register_entry "resume_started"
