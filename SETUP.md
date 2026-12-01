@@ -27,6 +27,7 @@ The repo is cloned at `~/Development/developer-config` on every machine
 | `~/.codex/hooks.json` | symlink | `codex/hooks.json` (the issue-bar nudge; the exec wrappers pass `--dangerously-bypass-hook-trust` since this repo is the vetting; interactive Codex trusts it once in `/hooks`, again after the script changes) |
 | `~/.pi/agent/AGENTS.md` | symlink | `instructions/principles.md` |
 | `~/.claude/settings.json` | symlink | `always/settings.json` |
+| this clone's `.git/config` | merge | `git config filter.claude-local-settings.clean "python3 always/scripts/settings-clean-filter.py"`; clear any skip-worktree bit on `always/settings.json` (`git update-index --no-skip-worktree always/settings.json`). See "Settings drift" |
 | `~/.claude/mcp/playwright.json` | symlink | `always/mcp/playwright.json` (on-demand MCP server definition — see "MCP servers load on demand") |
 | `~/.claude/mcp/playwright-browser.json` | symlink | `always/mcp/playwright-browser.json` (headless Chromium options, the default) |
 | `~/.claude/mcp/playwright-browser-headed.json` | symlink | `always/mcp/playwright-browser-headed.json` (headed variant, selected per session via `PLAYWRIGHT_MCP_BROWSER_CONFIG`) |
@@ -254,9 +255,7 @@ diff review they are not findings, and a commit leaves their hunks unstaged. The
 
 `model`, `effortLevel` and `modelSettings` never reach git: `.gitattributes`
 runs `always/settings.json` through `always/scripts/settings-clean-filter.py`,
-which drops them. Wire the filter once per clone:
-`git config filter.claude-local-settings.clean "python3 always/scripts/settings-clean-filter.py"`.
-A pull that changes the file resets those keys to Claude Code's defaults;
+which drops them; the contract table wires it once per clone. A pull that changes the file resets those keys to Claude Code's defaults;
 re-run `/model` or `/effort`. Other drift still shows in `git status`; leave
 its hunks unstaged (`git add -p`) when committing settings changes.
 `pi/settings.json` instead takes `git update-index --skip-worktree` per

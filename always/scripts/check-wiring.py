@@ -17,6 +17,7 @@ only that generated file. Exit 1 for drift, 0 when checks pass.
 import argparse
 import json
 import re
+import subprocess
 import sys
 import tomllib
 from pathlib import Path
@@ -76,7 +77,8 @@ LINKS = {
 
 # Repo-maintenance scripts run from the checkout (by hand or CI), never linked
 # into a harness.
-REPO_ONLY_SCRIPTS = {Path(__file__).name, "check-private-terms.sh", "check-workflow-stubs.py"}
+REPO_ONLY_SCRIPTS = {Path(__file__).name, "check-private-terms.sh", "check-workflow-stubs.py",
+                     "settings-clean-filter.py"}
 
 DIRECTORIES = {
     "Claude": (
@@ -276,6 +278,26 @@ def audit_settings(root, settings):
     return findings
 
 
+SETTINGS_FILTER_CLEAN = "python3 always/scripts/settings-clean-filter.py"
+
+
+def audit_settings_filter(repo):
+    def git(*args):
+        return subprocess.run(["git", "-C", str(repo), *args],
+                              capture_output=True, text=True).stdout.strip()
+
+    findings = []
+    clean = git("config", "--get", "filter.claude-local-settings.clean")
+    if clean != SETTINGS_FILTER_CLEAN:
+        findings.append(("GIT", repo / ".git/config",
+                         "filter.claude-local-settings.clean = " + SETTINGS_FILTER_CLEAN,
+                         clean or "absent"))
+    if git("ls-files", "-v", "always/settings.json").startswith("S "):
+        findings.append(("GIT", repo / "always/settings.json",
+                         "no skip-worktree bit", "skip-worktree set"))
+    return findings
+
+
 AGY_RULE_MAX_BYTES = 24_000
 
 
@@ -376,6 +398,7 @@ def main(home=None, repo=None):
             findings.extend(audit_catalog(root))
         if harness == "Claude":
             findings.extend(audit_settings(root, settings))
+            findings.extend(audit_settings_filter(repo))
         if harness == "Pi":
             findings.extend(audit_pi_mcp(root))
         if harness == "Antigravity":

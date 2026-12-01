@@ -168,6 +168,30 @@ class LinkTests(unittest.TestCase):
                              {("FOREIGN", "private"), ("UNEXPECTED", "stray")})
 
 
+class SettingsFilterTests(unittest.TestCase):
+    # Without the clean filter, /model and /effort show as drift; with a
+    # leftover skip-worktree bit, every pull that touches the file refuses.
+    def test_clone_needs_the_filter_and_no_skip_worktree(self):
+        with tempfile.TemporaryDirectory() as directory:
+            repo = Path(directory)
+
+            def git(*args):
+                subprocess.run(["git", "-C", str(repo), *args],
+                               check=True, capture_output=True)
+
+            git("init", "-q")
+            (repo / "always").mkdir()
+            (repo / "always/settings.json").write_text("{}\n")
+            git("add", "always/settings.json")
+            self.assertEqual({kind for kind, *_ in MODULE.audit_settings_filter(repo)},
+                             {"GIT"})
+            git("config", "filter.claude-local-settings.clean",
+                MODULE.SETTINGS_FILTER_CLEAN)
+            self.assertFalse(MODULE.audit_settings_filter(repo))
+            git("update-index", "--skip-worktree", "always/settings.json")
+            self.assertEqual(len(MODULE.audit_settings_filter(repo)), 1)
+
+
 class CodexAgentsTests(unittest.TestCase):
     # Config checks cannot detect missing rules or drift in the generated root.
     def test_committed_codex_agents_is_current(self):
