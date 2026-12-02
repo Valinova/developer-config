@@ -14,7 +14,7 @@ it happens. Project `AGENTS.md` / `CLAUDE.md` overrides or extends these.
 
 ## 2. Simplicity first
 
-Default to subtracting: the smallest change that solves the problem. Before adding, ask what the change lets you remove; for a code change report net lines. (why: rationale.md#subtract)
+Default to subtracting: the smallest change that solves the problem. Before adding, ask what the change lets you remove. (why: rationale.md#subtract)
 
 **Scope gate.** Before planning, every scope item answers two questions: *is this the simplest design* (this section, §5), and *does it leave less to maintain*. Each comes back keep, cut, or later. Deleting dead, unreachable, or duplicated code always passes the second.
 
@@ -108,6 +108,7 @@ Don't sync state with `useEffect`. Derive from state/props inline or with `useMe
 - Leave what you touch no worse: no commented-out blocks, no TODOs without an owner (§3 bounds how far cleanup reaches).
 - A comment survives only for a non-obvious *why* the code cannot show; no phase narration. A `do not remove`-style comment is a rule without an enforcer: give it the cheapest one that exists (type, test, or lint) and keep only the why.
 - A violation class that keeps recurring graduates into a standing check (lint rule, CI script); one-off findings stay findings.
+- **Generated record sets are written one record per line.** A list of like rows that a program writes and a test verifies (synced reference data, calibration tables) is serialized one record per line; pretty-print only what people edit or read top to bottom. Fix the writer, not the output.
 
 ## 12. UI/UX: intentional information, zero duplication
 
@@ -124,12 +125,12 @@ The default audience is a non-technical user. (why: rationale.md#ui-drift)
 
 Code is the source of truth for what the system does. A doc earns its place only if an agent with full read access to the code and no docs would otherwise make a wrong decision.
 
-- A doc states a rule that must keep being observed (a decision procedure, a cross-file invariant, a hazard, a rejected alternative) or a north star the team is steering toward. Write the rule, not the instance.
+- A doc states a rule that must keep being observed (a decision procedure, a cross-file invariant, a hazard, a rejected alternative) or a north star the team is steering toward. Write the rule, not the instance. A north star must help choose between two designs today; a future state, phase or progress note is roadmap: cut it and file the work.
 - A doc never states what the code does: no inventories, walkthroughs, status, or history. Reusable runbooks and test procedures no script encodes are legitimate.
-- A doc that disagrees with the code: when the right side is clear-cut, repair the wrong one; otherwise raise it (§1) and reconcile.
+- A doc that disagrees with the code: when the right side is clear-cut, repair the wrong one; otherwise raise it (§1) and reconcile. A doc stating intent (north star, product rule, published or legal promise) is never edited to match the code; raise it with file:line on both sides.
+- Published commitments and source corpus (legal text, source workbooks and PDFs, pinned fixtures) are never pruned in a docs pass; they change only through their own procedure.
 - Plans are local and temporary: gitignored, never committed, folded into the owning doc at closeout only where they pass this bar.
 - No backlog in a repo: file only what §8 admits; a located gap gets a `simplified:` marker only when §11 admits it.
-- Adding prose means removing prose: before a new rule, try tightening an existing one.
 
 ## Plugin usage
 
