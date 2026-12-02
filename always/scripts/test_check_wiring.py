@@ -150,6 +150,27 @@ class CatalogTests(unittest.TestCase):
                 else:
                     self.assertEqual(sorted(f[2] for f in findings), sorted(missing))
 
+    # A pin left behind when the installed CLI already lists a newer member of
+    # its family must be a finding; versions compare as numbers, not text.
+    def test_a_newer_family_member_in_the_catalog_is_a_finding(self):
+        rows = (
+            ("older and other families", ["gpt-5.6-sol", "gpt-6-astra", "gpt-99-luna"], []),
+            ("newer minor", ["gpt-6.10-sol"], [(SOL, "gpt-6.10-sol")]),
+            ("newer major, highest wins", ["gpt-7-astra", "gpt-8-astra"],
+             [(ASTRA, "gpt-8-astra")]),
+        )
+        for name, extra, stale in rows:
+            with self.subTest(name), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                slugs = [SOL, ASTRA, *extra]
+                (root / "models_cache.json").write_text(
+                    json.dumps({"models": [{"slug": slug} for slug in slugs]}))
+                findings = MODULE.audit_catalog(root)
+                self.assertEqual(
+                    [(f[2], f[3]) for f in findings],
+                    [("{} or newer".format(newest), "{} is pinned".format(pin))
+                     for pin, newest in stale])
+
 
 class LinkTests(unittest.TestCase):
     # A machine-owned skill under the gitignored local/ must not read as drift,

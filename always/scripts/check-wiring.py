@@ -240,17 +240,31 @@ def audit_merge(harness, root):
 
 
 def audit_catalog(root):
-    """Every approved Codex ID must be in the installed CLI's model catalog.
-    Presence is not entitlement; it stops an upgrade the CLI cannot run."""
+    """Every approved Codex ID must be in the installed CLI's model catalog,
+    and be the newest member of its family listed there. Presence is not
+    entitlement; it stops an upgrade the CLI cannot run."""
     path = root / "models_cache.json"
     try:
         slugs = {model["slug"] for model in json.loads(path.read_text())["models"]}
     except (OSError, ValueError, KeyError, TypeError) as error:
         return [("CATALOG", path, "readable catalog with models[].slug",
                  "{}: {}".format(type(error).__name__, error))]
-    approved = [resolve_model(family) for family in CODEX_FAMILIES]
-    return [("CATALOG", path, model, "not in the installed catalog")
-            for model in approved if model not in slugs]
+    findings = []
+    for family in CODEX_FAMILIES:
+        pinned = resolve_model(family)
+        if pinned not in slugs:
+            findings.append(("CATALOG", path, pinned, "not in the installed catalog"))
+            continue
+        versions = {}
+        for slug in slugs:
+            match = re.fullmatch(rf"gpt-(\d+)(?:\.(\d+))?-{family}", slug)
+            if match:
+                versions[slug] = (int(match[1]), int(match[2] or 0))
+        newest = max(versions, key=versions.get)
+        if versions[newest] > versions[pinned]:
+            findings.append(("CATALOG", path, "{} or newer".format(newest),
+                             "{} is pinned".format(pinned)))
+    return findings
 
 
 def audit_settings(root, settings):
