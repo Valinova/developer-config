@@ -62,7 +62,7 @@ The repo is cloned at `~/Development/developer-config` on every machine
 | `~/.gemini/config/skills/<workflow>` | symlink each | `claude/skills/<workflow>` |
 | `~/.gemini/config/hooks.json` | symlink | `antigravity/hooks.json` (`PreToolUse` on `run_command` invoking the shared guard scripts) |
 | `~/.gemini/config/mcp_config.json` Convex entry | merge | Add the machine-owned `mcpServers.convex` entry (`npx -y convex@latest mcp start`); preserve unrelated servers |
-| `~/.gemini/antigravity-cli/settings.json` permissions | merge | Set `"toolPermission": "always-proceed"` and `"artifactReviewPolicy": "always-proceed"` (hooks still enforce DENY/ASK); preserve unrelated keys |
+| `~/.gemini/antigravity-cli/settings.json` model & permissions | merge | Set `"model": "Gemini 4 Neon (High)"`, `"toolPermission": "always-proceed"`, and `"artifactReviewPolicy": "always-proceed"` (hooks still enforce DENY/ASK); preserve unrelated keys |
 | `~/.claude/scripts/<f>` | symlink each | `always/scripts/<f>` (PATH-invoked scripts only — see note) |
 | `~/.pi/agent/scripts` | symlink | `always/scripts` |
 | `~/.claude/commands/<f>` | symlink each | `always/commands/{shared,claude}/<f>` (both dirs) |
@@ -224,7 +224,7 @@ Claude/Codex/Pi/Grok). `antigravity/hooks.json` registers the same four
 `PreToolUse` guard scripts on `run_command`. `~/.gemini/config/config.json`,
 `~/.gemini/config/mcp_config.json`, and `~/.gemini/antigravity-cli/settings.json`
 stay machine-owned; only the Convex MCP merge in `mcp_config.json` and the
-permission keys in `settings.json` are audited by `check-wiring.py`.
+model and permission keys in `settings.json` are audited by `check-wiring.py`.
 
 Harness-neutral skills live once under `always/skills/<name>/SKILL.md` and are
 per-skill symlinked into Claude, Codex, Pi, Grok Build, and Antigravity (never

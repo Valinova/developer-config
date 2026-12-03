@@ -341,6 +341,7 @@ def audit_agy_cli_settings(home):
     except ValueError:
         return [("MERGE", path, "valid JSON", "invalid JSON")]
     expected = {
+        "model": "Gemini 4 Neon (High)",
         "toolPermission": "always-proceed",
         "artifactReviewPolicy": "always-proceed",
     }
