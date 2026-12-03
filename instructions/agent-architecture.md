@@ -24,12 +24,18 @@ The agent adds no rules of its own. It is a second way to reach what the app alr
 **One loop.** One model, one conversation, one set of tools. A new place to talk to the agent (Slack, an outside
 client, an external user) gets a shorter list of tools over the same loop. It never gets a loop of its own.
 
-**Tools that only connect.** A tool calls the operation the screen calls, with the same input checks and the same
-permission check. When the operation refuses, the tool passes on the operation's own reason. A tool that carries
-its own copy of a check will drift from the real one, and the agent will start refusing things the app allows.
+**Tools that only connect — facts back, never prose.** A tool calls the operation the screen calls, with the same
+input checks and the same permission check. When the operation refuses, the tool passes on the operation's own
+reason. Return a compact structured receipt (`applied` / `unchanged` / `blocked`, committed values, refusal reason)
+and let the model narrate — never build hand-formatted prose summaries or duplicate error-ledger layers. A tool
+that carries its own copy of a check will drift from the real one, and the agent will start refusing things the
+app allows.
 
-**Few tools.** A handful of broad reads ("everything about this case") and one write per real command. When the
-list grows, merge tools before adding machinery to search them.
+**Few flat tools, never a mini-compiler.** A handful of broad reads ("everything about this case") and one flat,
+direct write per real user operation — never a polymorphic `commands[]` mini-language, assistant-side
+relative-delta DSL, or pre-write state simulator. When the list grows, consolidate overlapping reads or writes
+without turning one tool into a command compiler; multi-step user requests compose via sequential tool calls
+against live state, not a bespoke sequencer inside one tool.
 
 **Writes the person approves, once.**
 
@@ -78,8 +84,8 @@ What decides an agent's shape is where the app keeps its working truth.
  tool ─► the same function      tool ─► the same backend function    tool ─► runs in the browser on the draft
  in the same process            over the wire                        then the turn continues in a new request
 
- thinnest agent                 thin, if each function supplies      heaviest agent, and rightly so
-                                its own preview and refusal
+ thinnest agent                 thin, if each function supplies      heavier transport, same thin tools
+                                its own preview and refusal          (live state, never a compiler)
 ```
 
 **Records on the server (MO).** The simple case: follow everything above as written. Keep it simple by never
@@ -91,10 +97,12 @@ layer becomes a second copy of the rules. Each operation should supply its own p
 the layer in between should only store the proposal and run it once.
 
 **A live draft in the browser (Pricing).** The draft is the truth until submit, and it has to answer instantly, so
-it stays in the browser and the agent's writes run there too. Each write ends the server's part of the turn, the
-browser applies it, and a new request carries on. This costs more code and is the right choice for this kind of
-screen. Do not move the draft to the server to make the agent simpler. Everything else still holds: one loop,
-tools that call what the form calls, few tools, the unchanging beginning, the spending limit, nothing extra.
+it stays in the browser and the agent's writes run there too. Each write pauses the server's part of the turn, the
+browser executes the turn's tool calls sequentially against live store state inside one Undo transaction (gating
+destructive calls first), and a new request carries on. This justifies transport plumbing, never a command
+compiler, pre-write shadow simulator, or prose formatter. Do not move the draft to the server to make the agent
+simpler. Everything else still holds: one loop, flat tools that call what the form calls, compact JSON receipts,
+the unchanging beginning, the spending limit, nothing extra.
 
 ## Questions to ask of any agent change
 
@@ -104,3 +112,4 @@ tools that call what the form calls, few tools, the unchanging beginning, the sp
 4. What happens on a double click, a closed tab, a second tab?
 5. Did anything that varies sneak into the unchanging beginning?
 6. Is this new machinery answering a problem we have seen, or one we imagine?
+7. Did this tool become a mini-compiler (`commands[]`, pre-write simulator, prose builder) for something the model can compose from flat tools?
