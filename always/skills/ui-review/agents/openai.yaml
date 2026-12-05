@@ -1,0 +1,7 @@
+interface:
+  display_name: "UI Review"
+  short_description: "Review an app's UI in a browser; fix clear-cut findings and bring the rest as a decision sheet"
+  default_prompt: "Use $ui-review full to walk this app's UI, fix the clear-cut findings in a PR, and bring the rest as a before/after decision sheet."
+
+policy:
+  allow_implicit_invocation: false
