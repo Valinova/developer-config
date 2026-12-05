@@ -51,13 +51,21 @@ glance? Familiarity is a feature; strangeness without purpose is the failure.
 
 ## Classify every finding
 
+**A fix keeps the rule; changing the rule is a product call.** Before
+classifying anything that changes what an input accepts or means, or what the
+system does with it, find the rule's evidence: an explicit special case
+(`'' → 0`), a sibling doing the same, docs, a test that pins it, the
+assistant's schema. If the current behaviour is deliberate, fix only where it
+breaks and bring any rule change to the user as a decision, citing that
+evidence. A reviewer's suggestion is held to the same bar.
+
 - **Clear-cut:** one right answer, fixed at its owner, no change to layout,
   behaviour or brand beyond the fix. Missing names, labels or state
   (`aria-pressed`/`-expanded`), contrast corrected on all affected backgrounds, clipped or off-screen content, raw codes shown to users, a wrong state
   colour, a message that says the wrong thing, a broken label.
 - **Default-able:** a real change with one defensible default that is cheap to
-  revert (a refused input that now fails loud, a pinned column, wrapping
-  rows). Build it after the decision sheet unless the user objects.
+  revert (a silent refusal that now says so, without changing what is
+  refused; a pinned column; wrapping rows). Build it after the decision sheet unless the user objects.
 - **The user's call:** moves or hides something users rely on, removes an
   element whose usage is unknown, or touches brand or product policy. Bring a
   recommendation, never build unasked.
