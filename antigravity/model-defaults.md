@@ -43,5 +43,8 @@ Follow the "Never the author's family" rule in `instructions/model-selection.md`
 From Claude Code or Codex, invoke Gemini 4 Neon on demand as a cross-family
 reviewer (filling the Opus 5.5 seat when requested):
 
-- Contained review: `agy -p --model gemini-4-neon-medium ...`
-- Complex or cross-cutting review: `agy -p --model gemini-4-neon-high ...`
+- Contained review: `agy --model gemini-4-neon-medium ... -p "<prompt>"`
+- Complex or cross-cutting review: `agy --model gemini-4-neon-high ... -p "<prompt>"`
+- `-p` takes the prompt as its value, so every other flag goes before it.
+  agy 1.5.25 rejects `agy -p --model …` ("-p took "--model" as its prompt").
+  Pass a long brief as `-p "$(cat <brief file>)"` with stdin from `/dev/null`.
