@@ -46,6 +46,16 @@ copies the nearest example. A design where the locally right edit is also
 globally right survives that reader; one that depends on knowing a distant
 second copy does not.
 
+### agent-ui-parity
+
+A form enforces most rules through what it shows: hidden, disabled, filtered or
+clamped controls. An agent calls the write path directly and never sees the
+screen, so every rule that lived only in a control became a bypass. A 2026-12
+sweep of a calculator assistant found about 45, several of them losing saved
+data. They had survived a large refactor because its proof compared the new
+assistant with the old one, never with the UI. A rule in the shared write path
+holds for every caller, including one nobody wired.
+
 ### parallel-worktree-wip
 
 The user often works in parallel in the same worktree. An agent judged
