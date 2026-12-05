@@ -23,12 +23,15 @@ then the audit scope, and the parent pipeline mode only when composed.
 2. **Audit.** Apply `docs` to the full core-doc set, fanning out read-only
    audit subagents at the harness's audit seat, with effort and fan-out per
    `model-selection.md` "Harness seats" and "Subagent fan-out". The output is a
-   keep / fold / delete map.
+   keep / fold / delete map plus a claim ledger: every claim the map keeps,
+   with the code that proves it (`file:line`), or marked drift — fixed toward
+   the code, or raised when the doc states intent.
 3. **Implement** the map in lanes with fixed file allowlists. Committed plans
    and backlogs go: the reviewer checks each backlog entry against the code,
    and the real ones become issues.
 4. **Validate.** One cross-family reviewer at the harness's reviewer seat
-   reviews the complete documentation diff. Two finding classes block:
+   reviews the complete documentation diff and the claim ledger, re-proving
+   kept claims it doubts (negative claims first). Two finding classes block:
    content lost with no surviving owner, and a claim wrong against the code.
    Otherwise apply only findings the orchestrator and reviewer both deem
    valuable. Reviewer seat: `model-selection.md` "Harness seats".
