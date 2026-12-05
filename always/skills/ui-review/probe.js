@@ -3,7 +3,14 @@
 // Colours resolve through a canvas, so lab()/oklch() (Tailwind v4) compare correctly.
 // simplified: background walk stops at the first opaque colour and assumes white when none is found. upgrade when: a dark-theme app reports contrast hits that the screenshot contradicts.
 (() => {
-  const out = {}, add = (k, el, d) => { (out[k] ??= []).length < 12 && out[k].push({ sel: sel(el), text: (el.innerText || el.getAttribute('aria-label') || '').trim().slice(0, 60), ...d }) }
+  const out = {}
+  const add = (key, el, details) => {
+    const group = out[key] ??= { count: 0, hits: [] }
+    group.count++
+    if (group.hits.length < 12) {
+      group.hits.push({ sel: sel(el), text: (el.innerText || el.getAttribute('aria-label') || '').trim().slice(0, 60), ...details })
+    }
+  }
   const sel = el => { const p = []; for (let n = el; n && n.nodeType === 1 && p.length < 4; n = n.parentElement) { let s = n.tagName.toLowerCase(); if (n.id) { p.unshift(s + '#' + n.id); break } const t = n.getAttribute('data-testid'); if (t) { p.unshift(`${s}[data-testid="${t}"]`); break } p.unshift(s + (n.classList[0] ? '.' + n.classList[0] : '')) } return p.join('>') }
   const cx = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true })
   const rgb = c => { cx.clearRect(0, 0, 1, 1); cx.fillStyle = '#000'; cx.fillStyle = c; cx.fillRect(0, 0, 1, 1); const [r, g, b, a] = cx.getImageData(0, 0, 1, 1).data; return [r, g, b, a / 255] }
@@ -33,9 +40,17 @@
     }
     if (el.scrollWidth > el.clientWidth + 2 && ['visible', 'hidden', 'clip'].includes(s.overflowX) && s.textOverflow !== 'ellipsis' && own) add('clipped-text', el, {})
   }
+  // A control whose centre hit-tests to something else is covered (floating button, sticky header, toast). Run at the scroll positions you care about, including full scroll.
+  for (const el of document.querySelectorAll('a[href],button,input,select,textarea,[role=button],[tabindex]:not([tabindex="-1"])')) {
+    if (!visible(el)) continue
+    const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2
+    if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) continue
+    const top = document.elementFromPoint(x, y)
+    if (top && top !== el && !el.contains(top) && !top.contains(el)) add('covered-control', el, { by: sel(top) })
+  }
   let last = 0; for (const h of document.querySelectorAll('h1,h2,h3,h4,h5,h6')) { if (!visible(h)) continue; const l = +h.tagName[1]; if (last && l > last + 1) add('heading-skip', h, { from: last, to: l }); last = l }
-  if (document.documentElement.scrollWidth > innerWidth + 1) out['page-hscroll'] = [{ scrollWidth: document.documentElement.scrollWidth, viewport: innerWidth }]
+  if (document.documentElement.scrollWidth > innerWidth + 1) out['page-hscroll'] = { count: 1, hits: [{ scrollWidth: document.documentElement.scrollWidth, viewport: innerWidth }] }
   const fonts = new Set([...document.querySelectorAll('body *')].filter(visible).map(e => getComputedStyle(e).fontFamily.split(',')[0])); out.fontFamilies = [...fonts]
   const sizes = {}; for (const e of document.querySelectorAll('body *')) if (visible(e) && e.childNodes[0]?.nodeType === 3) sizes[getComputedStyle(e).fontSize] = (sizes[getComputedStyle(e).fontSize] || 0) + 1; out.fontSizes = sizes
-  return JSON.stringify(Object.fromEntries(Object.entries(out).map(([k, v]) => [k, Array.isArray(v) && k !== 'fontFamilies' ? { count: v.length, hits: v } : v])))
+  return JSON.stringify(out)
 })()

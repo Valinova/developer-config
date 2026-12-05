@@ -21,7 +21,8 @@ needs a file outside the allowlist: skip that part and report the patch.
 - Every user-visible string, aria text included, goes through the repo's i18n
   with every locale updated. Prefer reusing or composing existing keys.
   Protected terms follow the repo's vocabulary rules.
-- Contrast: a darker shade of the same hue; never a new hue.
+- For a shared shade, measure text against each affected background, including
+  supported themes and interactive states. Keep the hue.
 - Update an existing test only when it asserts behaviour or copy the item
   intentionally changes; report each. No new tests unless the brief asks.
 - Allowed checks: the repo's linter on changed files and its i18n check, once

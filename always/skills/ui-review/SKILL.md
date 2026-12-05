@@ -53,8 +53,7 @@ glance? Familiarity is a feature; strangeness without purpose is the failure.
 
 - **Clear-cut:** one right answer, fixed at its owner, no change to layout,
   behaviour or brand beyond the fix. Missing names, labels or state
-  (`aria-pressed`/`-expanded`), contrast fixed by a darker shade of the same
-  hue, clipped or off-screen content, raw codes shown to users, a wrong state
+  (`aria-pressed`/`-expanded`), contrast corrected on all affected backgrounds, clipped or off-screen content, raw codes shown to users, a wrong state
   colour, a message that says the wrong thing, a broken label.
 - **Default-able:** a real change with one defensible default that is cheap to
   revert (a refused input that now fails loud, a pinned column, wrapping
@@ -69,8 +68,8 @@ glance? Familiarity is a feature; strangeness without purpose is the failure.
    main workflow, secondary workflow, detail views, analytics/admin). One
    Opus walker per area at `medium`, run in parallel against the one server,
    each with its own browser session, using [walker-brief.md](walker-brief.md).
-2. **Read the reports, verify, sort.** Spot-check the riskiest claims yourself
-   (open the screenshot). Merge duplicates across areas; move anything that is
+2. **Read the reports, verify, sort.** Trace shared changes through callers with different behavior. For a numeric
+   discrepancy, compare the records and units behind each figure. Merge duplicates across areas; move anything that is
    not clear-cut out of the fix list.
 3. **Fix the clear-cut set.** New branch from the base. Opus implementers at
    `high` with disjoint file allowlists, using
@@ -78,18 +77,22 @@ glance? Familiarity is a feature; strangeness without purpose is the failure.
    small unique edits, re-read before each.
 4. **Prove.** Stop the dev server, run the repo's full pre-commit gate and unit
    suite yourself. Read shared-component diffs (tables, tokens, popovers)
-   before trusting them. Restart the server and recheck the changed screens
-   with the probe; name any screen not rechecked. For every changed test,
-   break the code it protects, watch it fail, restore.
+   before trusting them. Recheck the changed action and its next consequence on each distinct affected
+   path. Use a local fixture for a persisted consequence. Defer a fix whose
+   material behavior remains unverified. Break the behavior each changed
+   assertion promises, watch it fail, then restore.
 5. **Deliver.** Commit independent single-file fixes separately (each can be
-   reverted alone), the rest by concern. Open the PR with benefit, regression
-   surfaces and proof, test proof, and a "Not in this PR" list.
+   reverted alone), the rest by concern. Before opening each PR, one
+   cross-family review of its diff (seat and rung per `model-selection.md`;
+   invoking this skill is the approval), fixes folded in and step 4 rerun.
+   Open the PR with benefit, regression surfaces and proof, test proof, and a
+   "Not in this PR" list.
 6. **Decision sheet.** For the default-able and user's-call items, one Opus
-   agent captures real before screenshots and simulated afters per
+   agent illustrates visual choices and gives input/output examples for behavior per
    [compare-brief.md](compare-brief.md); you write each item's trade-off and
    recommendation. Deliver it as a local HTML file outside the repo.
-7. **Follow-up.** Build what the user accepts as a separate PR, stacked on the
-   first when files overlap.
+7. **Follow-up.** Quote the accepted behavior in the follow-up brief. Build it as a separate
+   PR and apply step 4 to the follow-up diff.
 
 ## Hazards from real runs
 
@@ -101,8 +104,13 @@ glance? Familiarity is a feature; strangeness without purpose is the failure.
 - **Writes:** walkers never save, submit, approve, delete, transfer or send.
   Unsaved local state is fine. Opening a draft can trigger a setup dialog;
   stop there rather than resolving it into a write.
-- **Load-flaky tests:** a timeout under the full suite that passes alone is
-  not a code failure; say so in the PR.
+- **Load-flaky tests:** report a full-suite timeout and an isolated pass as separate results.
+  Attribute the timeout only when evidence identifies its cause.
+- **Bottom padding on the page scroller can vanish:** when a page sits in a
+  full-height wrapper its content overflows, the scroller's padding lands
+  under the wrapper, not the content. Reserve floating-element space on the
+  page's own content container and confirm with `covered-control` at full
+  scroll.
 - **Probe noise:** the sidebar's nav items often trip side-stripe, and `sr-only`
   spans or wrapping `<label>`s can trip naming rules. Drop confirmed false
   positives; don't tune them away silently.

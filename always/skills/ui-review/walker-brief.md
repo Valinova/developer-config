@@ -17,12 +17,13 @@ the user.
   `agent-browser skills get core` once. Read the repo's `AGENTS.md` UI and
   vocabulary rules and `principles.md` §12; they win over the checklist.
 - Pass `--session <name>` on every command. Viewport 1440×900; add 1024×768
-  where layout is at risk. Screenshot per screen; run probe.js per screen and
+  where layout is at risk. For sticky UI, scroll both axes and check the
+  controls it passes. Screenshot per screen; run probe.js per screen and
   viewport, saving its JSON to scratch.
 - The orchestrator's area brief gives sign-in steps, the scroll container and
   known click interceptors. Sign in from env vars; never print a secret.
 - Exercise the states that exist: empty, loading, error or refused input,
-  disabled, hover and focus. Tab through the main flow once.
+  disabled, hover and focus. For a changed control, use the keyboard to activate it and observe the result.
 - Confirm every probe hit in a screenshot or the DOM. Find each finding's owner
   file:line with grep (required for clear-cut).
 
@@ -40,7 +41,6 @@ the user.
 ## Report (≤ 2,500 tokens), exactly these sections
 
 AREA / SCREENS COVERED / GAPS (not reached, and why)
-SCORES: cognitive-load failures and heuristic total /40, one line per main screen
 CLEAR-CUT: numbered; each with P0–P3, route + state, what is wrong, evidence
 (probe numbers, screenshot path or DOM text), owner file:line, exact fix
 DECISION: numbered; same fields, plus the options

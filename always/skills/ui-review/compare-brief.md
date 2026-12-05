@@ -7,9 +7,9 @@ recommendation).
 
 ## Goal
 
-For each item, a real BEFORE screenshot of the running app and an AFTER that
-simulates the proposal by injecting CSS or DOM edits into the live page, then
-one self-contained comparison page.
+Use the comparison page for visual choices. For a behavior or data choice,
+include a concrete input, what the user would see, and the value that would
+be saved or counted. Label the proposed result as simulated.
 
 ## Rules
 
