@@ -82,9 +82,12 @@ Astra can over-build: files, types, tests, research the brief did not ask for.
 Sol can reshape what it was told to keep: trim rationale, rename names and test
 titles, add unasked assertions. As author, say in the summary how you
 compensated (Opus: claims verified vs inferred; Astra, Sol: what went beyond
-the brief and why). As reviewer, lead with the author's tendency (Opus: what is
-missing; Astra: what to delete; Sol: prose, names, tests against the brief),
-then read the whole diff.
+the brief and why). As reviewer, apply the author's tendency as the lens
+(Opus: which claims lack proof; Astra: what to delete; Sol: prose, names, tests
+against the brief), then read the whole diff. A lens never asks for code to
+add. A reviewer's findings carry its own tendency (Astra: guards and tests), so
+they are admitted as `rev.md` "Handling findings" says, not as reported
+(why: rationale.md#adversarial-bloat).
 
 ## Subagent fan-out
 

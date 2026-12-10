@@ -266,6 +266,23 @@ Claude pass over Fable-orchestrated code reliably finds nothing. So
 Claude-authored work (Opus implements under Fable) goes to Sol 6.1 at the
 gates (Astra when complex or cross-cutting), and Codex-authored work to Opus or, when complex, Fable.
 
+### adversarial-bloat
+
+Sep 11 – Dec 10, 2026, three repos, 834 PRs: bloat pushback rose 2.5× per
+interactive session from mid-November. Six of the seven largest closed or
+reverted PRs were over-scoped at the plan and redone 5–28× smaller
+(pricing#1487→#1489, #1047→#1051); #823 passed an Astra review and two
+CodeRabbit rounds at +3,027 lines before a 121-line commit replaced it, so a
+diff review does not undo a plan's scope. A review's first pass was often
+net-negative (pricing#1445 −549, MO#121 −52); later passes grew the diff
+(MO#121 rounds 2–5 +1,865; proc#963 +1,056 overlapping filed follow-ups;
+proc#967 three plan and five diff passes to +10.8K, replaced by proc#969 at
++4.6K under the same gates), with 41–59% of review-fix lines in tests. Two
+causes sat here: about a third of review briefs carried the lens "what is
+missing", which an over-building reviewer reads as "what to add"; and each
+fix delta went back for a fresh review, so fixes drew findings and findings
+drew guards.
+
 ### coderabbit
 
 Every PR review spends the author's rolling allowance, which past its top

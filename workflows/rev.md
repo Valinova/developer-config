@@ -15,31 +15,30 @@ for the agreed fixes.
 
 Pick the lightest matching row of the rev-depth table in `workflows/longrun.md`
 "Delivery pipeline modes" and announce it, with the reviewer seat and rung,
-per "Announce-then-proceed preamble". The table owns what each row runs; in
-this workflow the full row's simplifier is the shared `code-simplifier` skill,
-and the full and contained rows' pass is the principles audit.
+per "Announce-then-proceed preamble". The table owns what each row runs. The
+chosen depth and scope travel in the reviewer's brief.
 
-The principles audit is the engineering principles and the repo's
-`AGENTS.md`/`CLAUDE.md` guidance: correctness and regressions, with emphasis on
-simplicity, intentionality, canonical ownership, and removal of unnecessary
-scope. Check PR proof and its scenario decision against `testing.md` "PR proof
-and regression scenarios". Test changes are judged against `testing.md` "Shapes
-to refuse": a new test file without a stated reason, or a case that restates a registry,
-roster, or i18n literal, is a finding. When tests or shared test harnesses or
-mocks change, the reviewer reads `testing.md` in full and compares each
-changed contract with coverage across files; a finding names the concrete
-failure missed or the stronger test already covering it. It checks the
-recorded seen-failing evidence and the sibling consumers of a shared harness
-change; missing evidence means unverified, not never-failed. It reviews the
-diff, not the unchanged suite. The chosen depth and scope travel in the
-reviewer's brief.
+The principles audit reviews the implementation against the engineering
+principles and the repo's `AGENTS.md`/`CLAUDE.md` guidance, in this order: what
+the diff can delete or unify, then unproven claims, correctness, regressions,
+and canonical ownership. Net code or surface growth out of proportion to the
+goal is a smell to trace, never a cutoff: lines that earn their place stay.
+Scope settled at the plan gate or by the user stays settled unless the
+implementation diverged into a worse shape.
+
+Check PR proof and its scenario decision against `testing.md` "PR proof and
+regression scenarios". When tests, shared test harnesses, or mocks change,
+read `testing.md` in full and judge the changes against it: a finding names
+the concrete failure missed or the stronger test already covering it, and the
+review checks the recorded seen-failing evidence and a shared harness's
+sibling consumers. It reviews the diff, not the unchanged suite.
 
 ## External-review-only mode
 
 When a caller invokes this skill as its already-selected cross-family reviewer
 (today: Claude through `claude -p` from Codex or Hermes), run the
 review at the depth and scope the caller's brief names, apply the clear-cut
-fixes, return the remaining findings, and stop. Do not dispatch another
+fixes, return the findings that need a choice, and stop. Do not dispatch another
 reviewer, stage, or commit. Discovery nesting follows `model-selection.md` "Subagent fan-out";
 omission does not forbid it.
 
@@ -54,22 +53,45 @@ For a normal invocation, verify the branch against the user's direction
    (principles §3: one right answer), with no git writes, and returns the
    findings that need a choice. The orchestrator never reviews its own diff.
 2. **Validate.** The orchestrator reads the fix diff and the open findings
-   once, and notes each edit it rejects and each finding it would take, with
-   its reasoning.
-3. **Align.** Resume the reviewer with those notes. What the two agree on gets
-   the clear-cut default, and the reviewer applies it, reverting rejected
-   edits. What they cannot agree on goes to the PR as a follow-up under
-   `longrun`, otherwise to the user in the final report.
+   once, and notes each edit it rejects and each finding it would take under
+   "Handling findings", with its reasoning.
+3. **Align.** Resume the reviewer with those notes. The resume settles these
+   findings and reads the fixes they produced; it does not review the diff
+   again. What the two agree on gets the clear-cut default, and the reviewer
+   applies it, reverting rejected edits. What they cannot agree on is reported
+   or dropped under "Handling findings".
 4. **Verify and commit.** The orchestrator runs the full check battery,
-   stages exact files, and creates coherent descriptive commits.
+   stages exact files, and creates coherent descriptive commits. It does not
+   push or open a PR.
 
-If the kept findings require several passes, execute them here as a bounded
-review-fix plan; do not recurse into `longrun`. Do not push or open a PR.
+## Handling findings
 
-Reuse valid findings. Verify ordinary fixes locally; another review runs only
-when a separate gate requires it. A confirmed finding earns an in-scope fix or
-an out-of-scope report under principles §3. A review finding alone does not
-justify a test: a bug must have a costly recurrence, and new logic follows
-`testing.md`'s authoring gate. The final report states what each pass changed;
-a pass that changed nothing is reported as such, never hidden — that is the
-signal to lower the default next time (why: rationale.md#cross-family-review).
+Reuse valid findings. Fixes are verified locally and by the reviewer's resume;
+they never open a fresh review, at any depth. Another review runs only when a
+separate gate requires it or the design under review was replaced.
+
+A fix is admitted like any scope item, by consequence and reachability and
+never by the reviewer's severity label: principles §6 "Speculative robustness
+waits" decides whether it is built and §2's decision ladder how. A fix heavier
+than what it protects, or one that draws a finding of its own, is the wrong
+size: cut it back to a loud refusal or its follow-up, never guard it
+(why: rationale.md#adversarial-bloat). A review finding alone does not justify
+a test: `testing.md` "Authoring gate" decides.
+
+Each finding ends one of three ways, so the PR stays an audit log worth
+reading:
+
+- **Applied:** clear-cut and clearly valuable. The commit is its record; a fix
+  outside the task is also named as principles §3 requires.
+- **Dropped:** a nit, or hardening that §6 makes wait, when it falls below
+  principles §8's "observed, reachable, or deletes" bar. It stays out of the
+  PR.
+- **Reported:** a borderline call, an item whose right call depends on unstated
+  scale or long-term architecture direction, or a deferred item that clears
+  that bar (linked to its owning issue when one exists): in its own PR section
+  under `longrun` — naming the default taken and what would flip it — otherwise
+  in the final report.
+
+The final report states what each pass changed; a pass that changed nothing is
+reported as such, never hidden — that is the signal to lower the default next
+time (why: rationale.md#cross-family-review).

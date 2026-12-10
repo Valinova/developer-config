@@ -16,23 +16,18 @@ and an interim review only where the approved plan names one (`dispatch-bootstra
 ## Preamble
 
 Per "Announce-then-proceed preamble": the mode ("Delivery pipeline modes"),
-then the plan review's complexity read, seat, and rung. The planning review is
-usually complex but not always; its weight is a judgment stated here, never a
-default set by this workflow's name.
+then the plan review's complexity read, seat, and rung — judged from the work,
+never set by this workflow's name.
 
 ## Resume contract
 
-Before running a stage, inspect the current branch, history, artifacts, and
-available verification evidence. Treat a stage that was already completed for
-the current objective as satisfied and resume at the first incomplete stage.
-Never replay a completed stage merely because `longrun` was invoked, the
-orchestrator changed, or the base branch advanced.
-
-Repeat only the smallest invalid portion when the request or relevant code has
-materially changed and the existing artifact is demonstrably no longer valid.
-State that invalidation before repeating work. An existing reviewed plan
-satisfies the planning review; if it is still valid, continue at stage 3
-instead of rerunning `agentplan`.
+Before running a stage, inspect the branch, its history, artifacts, and
+verification evidence. A stage already completed for the current objective is
+satisfied: resume at the first incomplete one (a still-valid reviewed plan
+resumes at stage 3). Never replay a completed stage merely because `longrun`
+was invoked, the orchestrator changed, or the base advanced; repeat only the
+smallest portion a material change to the request or code demonstrably
+invalidated, stating that invalidation first.
 
 ## Delivery pipeline modes
 
@@ -46,20 +41,14 @@ Discover   agentplan(scope only) → probe → agentplan(phases) → execute-pla
 Iterative  scope note → implement with the user → rev → docs → PR → babysit
 ```
 
-- **Gates:** the plan gate before code lands is a full adversarial plan review
-  in Full and a scope-only review in Discover and Iterative; the rev gate's
-  depth scales (below).
-- **Review at the start and the end; interim reviews are agreed, never
-  default.** Reviews run at planning and scoping (the plan gate) and at the
-  end (`rev`). An interim cross-family review runs only for a genuinely
-  complex boundary, typically later phases deleting or re-keying what
-  earlier phases built, and only when the plan names it and the user agreed
-  at the plan gate; the final rev then covers what it did not see. Phases
-  never each get one.
-- **An extended change ships in coherent chunks.** When one PR would be too
-  long for a scoped review (many phases or concerns), split it into coherent
-  chunks, each with its own scoped `rev`, rather than one large review at
-  the end.
+- **Two gates, split by role.** The plan gate (a full adversarial plan review
+  in Full, scope-only in Discover and Iterative) challenges scope and shape
+  while they are cheap to change; the final `rev` reviews the implementation
+  of that scope. `agentplan.md` step 4 and `rev.md` "Depth" own each role.
+- **Interim reviews are agreed, never default.** One runs only for a genuinely
+  complex boundary (typically later phases deleting or re-keying what earlier
+  ones built) that the plan names and the user agreed to at the plan gate; the
+  final `rev` then covers what it did not see. Phases never each get one.
 - **Discover** is chosen when the plan would have to guess at facts only a
   probe can settle (database shape, a spike, a failing test).
 - **Iterative** is chosen when the work's shape is not known up front and the
@@ -67,24 +56,18 @@ Iterative  scope note → implement with the user → rev → docs → PR → ba
 - The orchestrator picks the mode and states it in the preamble. Default is
   Full.
 
-**Review depth scales with the change.** The pipeline is for non-trivial work
-(whether a review runs at all is `dispatch-bootstrap.md` "External calls");
-within it, the rev gate is always present but its depth follows the change,
-never the fact that a workflow was invoked (why:
+**Review depth scales with the change.** Depth follows risk and affected
+contracts, never diff size or the fact that a workflow was invoked (why:
 rationale.md#pipeline-proportionality):
 
 | Change | Rev depth |
 |---|---|
-| Complex or cross-cutting | Full rev: code-simplifier, judgment lenses where they earn fan-out, other-family validation per `model-selection.md` "Harness seats" |
-| Contained, well-specified | One cross-family pass; no lens fan-out |
-| Mini PR, or a fix-verify iteration loop | A light cross-family validation of the fix and its verification evidence; no simplifier or lenses |
+| Complex or cross-cutting | Full rev: one cross-family reviewer runs `code-simplifier`, then the principles audit; lenses only per `model-selection.md` "Subagent fan-out" |
+| Contained, well-specified | One cross-family pass of the principles audit; no simplifier or lenses |
+| Mini PR, or new work on an already-reviewed branch | A light cross-family validation of that work and its verification evidence; no simplifier or lenses |
 
-Classify by risk and affected contracts, not size: a change that fits the
-complex row wins regardless of diff size. The light row covers a bounded
-delta against an already-reviewed baseline; it never replaces the branch's
-outstanding full review. The orchestrator selects the lightest matching row
-and announces it — the full row is the fallback when unsure, not a ritual.
-The chosen depth and scope travel in the reviewer's brief.
+The light row never replaces a branch's outstanding full review. The full row
+is the fallback when unsure, not a ritual.
 
 **PR status at delivery.** A completed `longrun` opens a ready-for-review
 (non-draft) PR so CI and automated reviewers can run. Draft is reserved for
@@ -117,8 +100,10 @@ completed delivery.
    deleting that plan file — then commit (this workflow authorizes it).
 7. Verify the complete branch and the intended remote/branch target, and
    apply the principles §4 "Ship gate". Then push and open a pull request with
-   a descriptive summary, verification results, and all important unresolved
-   decisions deferred for the user, per "PR status at delivery" above.
+   a descriptive summary, verification results, and a dedicated section for
+   any `rev.md` "Handling findings" Reported items (borderline calls, deferred
+   §8-bar items, and unstated scale or architecture assumptions), per "PR
+   status at delivery" above.
 8. Run `babysit` on the opened pull request.
 
 ## Stop conditions

@@ -44,10 +44,18 @@ existing plan artifact.
 4. Run the plan review: one cross-family reviewer at the harness's reviewer
    seat, weight and rung per "Harness seats" — a full adversarial plan review
    in Full mode, scope-only in Discover (`workflows/longrun.md` "Delivery
-   pipeline modes").
+   pipeline modes"). Its first output is its own principles §2 "Scope gate"
+   over the plan, one row per scope item (`keep`, `cut`, `later`), from
+   reading the code each item touches. It presses toward the simplest sound
+   foundation that still delivers the goal and its UX, never toward added
+   guards: an item that patches around a broken owner is a finding to fix
+   that owner (§5 "A bug fix is the root cause", §11 "tactical mitigation"),
+   and future-proofing nobody asked for is `later` or raised with the user,
+   never bundled. It reviews phases, failure paths, and tests only for what
+   it keeps.
 5. Resolve findings before returning the plan: incorporate the mutually agreed
    conclusions; escalate only unresolved critical choices under principles §4.
-   Findings are handled as in `rev.md` after its Sequence.
+   Findings are handled as in `rev.md` "Handling findings".
 6. Return the revised plan.
 
 Persist the plan as a local markdown file, never committed (principles §13):

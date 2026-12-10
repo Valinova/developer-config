@@ -19,11 +19,11 @@ say so and stop.
    replaces it. If the repo's `.coderabbit.yaml` lacks
    `reviews.auto_review.auto_incremental_review: false`, tell the user: the
    push will spend a second review.
-2. **Fix** red checks and the clear-cut findings worth fixing, in one pass on
-   the harness's implement lane. Decline the rest with a reason; a finding that
-   needs a choice goes to the user in the report. Rebase if the branch is
-   behind or conflicting. Verify locally, re-proving per `testing.md` "PR proof
-   and regression scenarios", and commit.
+2. **Fix** red checks and the findings `rev.md` "Handling findings" admits, in
+   one pass on the harness's implement lane; a finding that section reports
+   goes to the user in this workflow's report. Rebase if the branch is behind
+   or conflicting. Verify locally, re-proving per `testing.md` "PR proof and
+   regression scenarios", and commit.
 3. **Teach.** Where an accept or decline reflects a durable preference, reply
    on its thread mentioning `@coderabbitai` with the reason; it confirms with
    "Learnings Added". Resolving threads and reactions teach it nothing.
