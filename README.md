@@ -6,6 +6,19 @@ config has exactly one owner here**; live machines consume repo-owned files
 through symlinks, with documented merges into Codex's, Grok Build's, and
 Pi's machine-owned configs.
 
+## North Star
+
+Agents fight entropy rather than compound it. Every non-trivial change aims for
+the simplest sound foundation — never a band-aid over a broken owner, never
+speculative micro-hardening for loud-and-recoverable edge cases, and never
+unasked future-proofing. Real hardening lands on real boundaries (money,
+permissions, external input, persisted data, stated scale). Plan reviews
+challenge scope and shape while pivoting is cheap; end reviews close doors on
+the implementation without ratcheting guards. Human attention is reserved for
+real trade-offs (multiple options with genuine upside) and missing product or
+scale context — making each PR a high-signal audit log we learn from and keep
+calibrating over time.
+
 ## The mental model
 
 - **The end state is deterministic; the process is not a script.** `SETUP.md`
