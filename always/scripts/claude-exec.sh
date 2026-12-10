@@ -164,15 +164,21 @@ fi
 
 run_claude() {
   local flags=(-p --model "$MODEL" --effort "$EFFORT" --output-format stream-json --verbose --dangerously-skip-permissions)
-  [[ "$RESUME" == "yes" ]] && flags+=(--resume "$PREV")
-  ( cd "$REPO_ROOT" && claude "${flags[@]}" "$(cat "$BRIEF")" </dev/null > "$LOG_PATH" 2>&1 )
+  local prompt
+  if [[ "$RESUME" == "yes" ]]; then
+    flags+=(--resume "$PREV")
+    prompt="$(cat "$BRIEF")"
+  else
+    prompt="$(dispatch_prompt)"
+  fi
+  ( cd "$REPO_ROOT" && env -u CODEX_THREAD_ID claude "${flags[@]}" "$prompt" </dev/null > "$LOG_PATH" 2>&1 )
 }
 
 # Background: detach into its own session (detach_setsid) so the worker
 # survives kills of the caller's process group on Linux/WSL and macOS alike.
 dispatch_background() {
   export MODEL EFFORT RESUME PREV
-  export -f run_claude claude_final_message extract_session_id register_close write_post_run_summary
+  export -f run_claude dispatch_prompt claude_final_message extract_session_id register_close write_post_run_summary
   detach_setsid 'if run_claude; then register_close "closed"; else register_close "failed" "claude -p returned non-zero"; fi'
 }
 

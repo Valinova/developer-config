@@ -75,6 +75,7 @@ cat > "$FAKE/fake-agent" <<EOF
 #!/bin/bash
 agent=\$(basename "\$0")
 printf '%s\n' "\$@" > "\$FAKE_DIR/\$agent.argv"
+printf '%s\n' "\${CODEX_THREAD_ID-unset}" > "\$FAKE_DIR/\$agent.codex_thread_id"
 echo \$\$ >> "\$FAKE_DIR/pids"
 case "\${FAKE_MODE:-ok}" in
   stall) exec "$REAL_SLEEP" 20 ;;
@@ -101,7 +102,8 @@ CODEX_SID=22222222-2222-4222-8222-222222222222
 PI_SID=33333333-3333-4333-8333-333333333333
 
 export HOME="$T/home"
-unset CLAUDE_REGISTRY_PATH CODEX_REGISTRY_PATH CODEX_REGISTRY_LIB FAKE_MODE FAKE_LINGER
+unset CLAUDE_REGISTRY_PATH CODEX_REGISTRY_PATH CODEX_REGISTRY_LIB FAKE_MODE FAKE_LINGER \
+      CLAUDE_CODE_SESSION_ID CODEX_THREAD_ID
 export PATH="$FAKE:$SAFE"
 for agent in claude codex pi; do
   assert_eq "$(command -v "$agent")" "$FAKE/$agent" "fake $agent must shadow everything"
@@ -237,6 +239,21 @@ assert_eq "$(reg "$CLAUDE_REG" "$t" | wc -l | tr -d ' ')" "6" "claude resume add
 record_reg "$CLAUDE_REG" "$t"
 pass "--resume passes the captured session and --model/--effort override the defaults"
 
+PARENT_CLAUDE=aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa
+PARENT_CODEX=bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb
+last_arg() { tail -n +"$(grep -n -m1 '^<!-- parent-session\|^do the thing' "$FAKE_DIR/$1.argv" | cut -d: -f1)" "$FAKE_DIR/$1.argv"; }
+run cp1-parent env CLAUDE_CODE_SESSION_ID=$PARENT_CLAUDE bash "$CE" "$ID-cp1" "$BRIEF" --foreground
+assert_eq "$(last_arg claude)" "$(printf '%s\n' "<!-- parent-session: claude:$PARENT_CLAUDE -->" "do the thing")" "claude child names its Claude parent"
+run cp1-from-codex env CLAUDE_CODE_SESSION_ID=$PARENT_CLAUDE CODEX_THREAD_ID=$PARENT_CODEX bash "$CE" "$ID-cp1" "$BRIEF" --foreground
+assert_eq "$(last_arg claude)" "$(printf '%s\n' "<!-- parent-session: codex:$PARENT_CODEX -->" "do the thing")" "inside Codex the parent is the Codex thread"
+assert_eq "$(cat "$FAKE_DIR/claude.codex_thread_id")" "unset" "claude child does not inherit CODEX_THREAD_ID"
+run cp1-resume env CLAUDE_CODE_SESSION_ID=$PARENT_CLAUDE bash "$CE" "$ID-cp1" "$BRIEF" --resume --foreground
+assert_eq "$(last_arg claude)" "do the thing" "a resumed session keeps the link from its first prompt"
+run cp2-bg env CLAUDE_CODE_SESSION_ID=$PARENT_CLAUDE bash "$CE" "$ID-cp2" "$BRIEF"
+await_exit "$(worker_pid)"
+assert_eq "$(last_arg claude)" "$(printf '%s\n' "<!-- parent-session: claude:$PARENT_CLAUDE -->" "do the thing")" "background claude child names its parent"
+pass "new runs head the brief with the dispatcher's session id; resumes do not"
+
 run c2-noresume bash "$CE" "$ID-c2" "$BRIEF" --resume --foreground
 assert_eq "$RC" "5" "resume without session"
 assert_eq "$(reg "$CLAUDE_REG" "$ID-c2")" "" "no registry line on refused resume"
@@ -336,6 +353,13 @@ run x1-flags bash "$XE" "$ID-x2" "$BRIEF" --foreground --model m1 --effort low -
 assert_eq "$RC" "0" "codex flags rc"
 assert_eq "$(cat "$FAKE_DIR/codex.argv")" "$(printf '%s\n' exec --sandbox workspace-write --dangerously-bypass-hook-trust \
   -c model=m1 -c model_reasoning_effort=low -c service_tier=priority --json "do the thing")" "codex flag argv"
+
+run xp1-parent env CLAUDE_CODE_SESSION_ID=$PARENT_CLAUDE bash "$XE" "$ID-xp1" "$BRIEF" --foreground
+assert_eq "$(last_arg codex)" "$(printf '%s\n' "<!-- parent-session: claude:$PARENT_CLAUDE -->" "do the thing")" "codex child names its Claude parent"
+run xp2-parent-bg env CODEX_THREAD_ID=$PARENT_CODEX bash "$XE" "$ID-xp2" "$BRIEF"
+await_exit "$(worker_pid)"
+assert_eq "$(last_arg codex)" "$(printf '%s\n' "<!-- parent-session: codex:$PARENT_CODEX -->" "do the thing")" "background codex child names its Codex parent"
+pass "codex-exec heads the brief with the dispatcher's session id, foreground and background"
 
 run x1-resume bash "$XR" "$t" "$BRIEF" --foreground --effort xhigh
 assert_eq "$RC" "0" "codex resume rc"

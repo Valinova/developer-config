@@ -109,6 +109,20 @@ write_shell_post_run() {
   echo "$WRAPPER: post-run summary → $out"
 }
 
+# The brief, headed by the dispatching agent's own session id, so the
+# dev-sessions uploader (Valinova/dev-sessions upload.py, PARENT_MARKER) can
+# link child to parent. Each agent exports its own id to its shells; a Claude
+# child must not inherit CODEX_THREAD_ID (claude-exec.sh unsets it), or its own
+# dispatches would name the Codex grandparent.
+dispatch_prompt() {
+  local parent=""
+  if [[ -n "${CODEX_THREAD_ID:-}" ]]; then parent="codex:$CODEX_THREAD_ID"
+  elif [[ -n "${CLAUDE_CODE_SESSION_ID:-}" ]]; then parent="claude:$CLAUDE_CODE_SESSION_ID"
+  fi
+  [[ -n "$parent" ]] && printf '<!-- parent-session: %s -->\n' "$parent"
+  cat "$BRIEF"
+}
+
 # Re-parent a background worker into its own POSIX session via python3
 # os.fork() + os.setsid() (portable across Linux, WSL, and macOS, which has no
 # setsid binary), exec-ing the caller's exact $BASH so `export -f` functions
