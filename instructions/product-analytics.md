@@ -34,9 +34,12 @@ it, without the analytics tool becoming a second copy of the business data.
   A start with no write behind it is read from the views and the recording.
 - **An outcome belongs to the moment the person acted**: it counts once, against the screen and person it
   started from, however late the result arrives. Nothing is delivered under the next person.
-- **Detail lives only in what expires.** A recording starts fully masked and an app admits what is readable.
-  It may show what the person saw because it is deleted after 30 days and the project is open only to
-  people allowed to see everything in the app.
+- **Detail lives only in what expires — and only with explicit consent/DPA.** Session recording is off by
+  default on apps handling regulated PII, KYC, financial, or screening data unless the PostHog project has
+  explicit legal/DPA coverage for that data class, is restricted exclusively to staff authorized to view the
+  underlying database, and expires recordings in 30 days. Never rely on client-side DOM/CSSOM wireframe masking
+  as a compliance boundary: when recording is authorized, mask only secrets, credentials, and raw file
+  previews; when it is not, ship opaque-ID structured events only and troubleshoot via database lookup.
 - **Development sends nothing unless a run opts in**, enforced in code, never by a missing key.
 - **Analytics never changes what its caller does.** Silence therefore looks like health, so proof is part
   of the work.
@@ -69,9 +72,9 @@ Next.js:
   by person and time.
 - The module loads on every route, so its fixed sets live in small leaf files, never imported from a
   feature's store or engine.
-- Recording: let the stylesheets through or the replay is blank. Masked text does not wrap like the page,
-  so block repeated wrapping elements and the cells of grids that re-render per edit. A class can leak a
-  value (a colour band).
+- Recording (only where explicitly authorized above): let the stylesheets through or the replay is blank,
+  and mask secrets, passwords, tokens, and document previews with standard SDK options rather than
+  maintaining custom CSSOM parsers or per-element allowlist markup.
 - The SDK silently drops a browser it takes for a bot: an automated walk presents as a normal one and sends
   a known event first.
 
