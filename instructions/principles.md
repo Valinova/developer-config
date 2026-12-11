@@ -124,11 +124,17 @@ The default audience is a non-technical user. (why: rationale.md#ui-drift)
 
 ## 13. Documentation: only what code cannot say
 
-Code is the source of truth for what the system does. A doc earns its place only if an agent with full read access to the code and no docs would otherwise make a wrong decision.
+Code is the source of truth for what the system does. A line earns its place only if an agent with full read access to the code and no docs would otherwise make a wrong decision.
 
-- A doc states a rule that must keep being observed (a decision procedure, a cross-file invariant, a hazard, a rejected alternative) or a north star the team is steering toward. Write the rule, not the instance. A north star must help choose between two designs today; a future state, phase or progress note is roadmap: cut it and file the work.
-- A doc never states what the code does: no inventories, walkthroughs, status, or history. Reusable runbooks and test procedures no script encodes are legitimate.
-- A doc that disagrees with the code: when the right side is clear-cut, repair the wrong one; otherwise raise it (§1) and reconcile. A doc stating intent (north star, product rule, published or legal promise) is never edited to match the code; raise it with file:line on both sides.
+- **A doc holds what code cannot show.** Write the rule, not the instance.
+  - *Where it is going.* A north star: how a core journey should feel and work once fully built. It stays true after the work ships and helps choose between two designs today. It lives under a North Star heading (any level); nothing under it is read as current behaviour, so a live rule moves out, and nothing outside it is read as direction.
+  - *A cross-file invariant.* A rule more than one file can break, so no single file guarantees it. A rule only one file can break is a comment there.
+  - *What was refused.* A rejected alternative or an accepted risk, with its reason.
+  - *The world outside the repo.* An external fact or hazard: how a provider behaves, what an environment is wired to.
+  - *How to choose.* A decision procedure, or a runbook or test procedure no script encodes.
+- **A doc never restates the code:** no numbers, lists, field names or step flows the code already shows; no inventories, walkthroughs, status or history. Delivery state (a gap, phase, sequence or progress note) goes stale when the work ships: cut it and file the work.
+- **One owner per topic.** Each doc owns one topic. Another doc that needs its rule links to it and never restates its conditions, numbers or exceptions.
+- **A line is never rewritten to describe the code.** When the code already tells it, delete the line. A pointer (a path, a `Source:` line, a runbook command) is updated when what it points at moved. When the line is a rule and the code breaks it, fix the code if it is clearly the bug and in scope; otherwise raise it (§1) with file:line on both sides. A north star or a published or legal promise is never edited toward the code.
 - Published commitments and source corpus (legal text, source workbooks and PDFs, pinned fixtures) are never pruned in a docs pass; they change only through their own procedure.
 - Plans are local and temporary: gitignored, never committed, folded into the owning doc at closeout only where they pass this bar.
 - No backlog in a repo: file only what §8 admits; a located gap gets a `simplified:` marker only when §11 admits it.
