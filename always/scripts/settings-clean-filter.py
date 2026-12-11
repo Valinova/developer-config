@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
-"""Git clean filter for always/settings.json (wired in .gitattributes).
-
-Claude Code's /model and /effort rewrite these keys in the symlinked file on
-every machine; they are per-machine state, never repo config, so git never
-sees them. Formatting must match Claude Code's own write (2-space indent,
-trailing newline) or the whole file shows as modified.
-"""
+"""Drop session preferences from the staged Claude Code and Pi settings."""
 import json
 import sys
 
-MACHINE_LOCAL_KEYS = ("model", "effortLevel", "modelSettings")
+MACHINE_LOCAL_KEYS = {
+    "always/settings.json": ("model", "effortLevel", "modelSettings"),
+    "pi/settings.json": (
+        "defaultProvider", "defaultModel", "defaultThinkingLevel", "theme",
+        "lastChangelogVersion", "extensionChangelogVersions",
+    ),
+}
 
+# Older clones configured the Claude filter without a path argument.
+path = sys.argv[1] if len(sys.argv) > 1 else "always/settings.json"
 settings = json.load(sys.stdin)
-for key in MACHINE_LOCAL_KEYS:
+for key in MACHINE_LOCAL_KEYS[path]:
     settings.pop(key, None)
 sys.stdout.write(json.dumps(settings, indent=2, ensure_ascii=False) + "\n")

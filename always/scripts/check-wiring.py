@@ -292,7 +292,7 @@ def audit_settings(root, settings):
     return findings
 
 
-SETTINGS_FILTER_CLEAN = "python3 always/scripts/settings-clean-filter.py"
+SETTINGS_FILTER_CLEAN = "python3 always/scripts/settings-clean-filter.py %f"
 
 
 def audit_settings_filter(repo):
@@ -306,9 +306,10 @@ def audit_settings_filter(repo):
         findings.append(("GIT", repo / ".git/config",
                          "filter.claude-local-settings.clean = " + SETTINGS_FILTER_CLEAN,
                          clean or "absent"))
-    if git("ls-files", "-v", "always/settings.json").startswith("S "):
-        findings.append(("GIT", repo / "always/settings.json",
-                         "no skip-worktree bit", "skip-worktree set"))
+    for path in ("always/settings.json", "pi/settings.json"):
+        if git("ls-files", "-v", "--", path).upper().startswith("S "):
+            findings.append(("GIT", repo / path,
+                             "no skip-worktree bit", "skip-worktree set"))
     return findings
 
 

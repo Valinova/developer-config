@@ -201,16 +201,60 @@ class SettingsFilterTests(unittest.TestCase):
                                check=True, capture_output=True)
 
             git("init", "-q")
-            (repo / "always").mkdir()
-            (repo / "always/settings.json").write_text("{}\n")
-            git("add", "always/settings.json")
+            paths = ("always/settings.json", "pi/settings.json")
+            for path in paths:
+                (repo / path).parent.mkdir()
+                (repo / path).write_text("{}\n")
+            git("add", "--", *paths)
             self.assertEqual({kind for kind, *_ in MODULE.audit_settings_filter(repo)},
                              {"GIT"})
             git("config", "filter.claude-local-settings.clean",
                 MODULE.SETTINGS_FILTER_CLEAN)
             self.assertFalse(MODULE.audit_settings_filter(repo))
-            git("update-index", "--skip-worktree", "always/settings.json")
-            self.assertEqual(len(MODULE.audit_settings_filter(repo)), 1)
+            git("update-index", "--skip-worktree", "--", *paths)
+            self.assertEqual({p.relative_to(repo).as_posix()
+                              for _, p, _, _ in MODULE.audit_settings_filter(repo)},
+                             set(paths))
+
+    # The wiring check alone cannot catch a path that leaks session choices
+    # into a commit or filters out shared settings.
+    def test_git_keeps_session_choices_local_and_stages_shared_edits(self):
+        checkout = Path(__file__).resolve().parents[2]
+        with tempfile.TemporaryDirectory() as directory:
+            repo = Path(directory)
+
+            def git(*args):
+                return subprocess.run(["git", "-C", str(repo), *args],
+                                      check=True, capture_output=True, text=True).stdout
+
+            git("init", "-q")
+            for name in (".gitattributes", "always/scripts/settings-clean-filter.py"):
+                (repo / name).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(checkout / name, repo / name)
+            git("config", "filter.claude-local-settings.clean",
+                MODULE.SETTINGS_FILTER_CLEAN)
+            for path, local, shared in (
+                ("always/settings.json",
+                 {"model": "opus", "effortLevel": "medium",
+                  "modelSettings": {"opus": {"effortLevel": "high"}}},
+                 {"hooks": {"PreToolUse": []}, "permissions": {"allow": ["Read"]}}),
+                ("pi/settings.json",
+                 {"defaultProvider": "openai-codex", "defaultModel": ASTRA,
+                  "defaultThinkingLevel": "medium", "theme": "dark",
+                  "lastChangelogVersion": "1.2.3", "extensionChangelogVersions": {}},
+                 {"packages": ["npm:example@1.2.3"]}),
+            ):
+                with self.subTest(path=path):
+                    file = repo / path
+                    file.parent.mkdir(parents=True, exist_ok=True)
+                    file.write_text("{}\n")
+                    git("add", "--", path)
+                    file.write_text(json.dumps(local))
+                    self.assertEqual(git("diff", "--", path), "")
+                    file.write_text(json.dumps({**local, **shared}))
+                    self.assertTrue(git("diff", "--", path))
+                    git("add", "--", path)
+                    self.assertEqual(json.loads(git("show", ":" + path)), shared)
 
 
 class CodexAgentsTests(unittest.TestCase):

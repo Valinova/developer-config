@@ -177,8 +177,9 @@ Never restate an `instructions/` rule in a repo's `AGENTS.md` or in a machine's
 local files: one owner per fact. A repo that needs *different* behavior states
 an explicit, labeled override in its own `AGENTS.md`.
 
-`always/settings.json` is the symlinked `~/.claude/settings.json`; which of its
-keys the repo owns and how to handle runtime drift is `SETUP.md` "Settings
-drift".
+Claude and Pi write session preferences to the symlinked
+`always/settings.json` and `pi/settings.json`. Ignore empty settings diffs
+and stage only intentional shared settings changes. See
+[Settings drift](SETUP.md#settings-drift) for the Git filter setup.
 
 License: [MIT](LICENSE).

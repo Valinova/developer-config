@@ -1,1 +1,2 @@
 always/settings.json filter=claude-local-settings
+pi/settings.json filter=claude-local-settings

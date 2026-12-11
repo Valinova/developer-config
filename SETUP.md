@@ -27,7 +27,7 @@ The repo is cloned at `~/Development/developer-config` on every machine
 | `~/.codex/hooks.json` | symlink | `codex/hooks.json` (the issue-bar nudge; the exec wrappers pass `--dangerously-bypass-hook-trust` since this repo is the vetting; interactive Codex trusts it once in `/hooks`, again after the script changes) |
 | `~/.pi/agent/AGENTS.md` | symlink | `instructions/principles.md` |
 | `~/.claude/settings.json` | symlink | `always/settings.json` |
-| this clone's `.git/config` | merge | `git config filter.claude-local-settings.clean "python3 always/scripts/settings-clean-filter.py"`; clear any skip-worktree bit on `always/settings.json` (`git update-index --no-skip-worktree always/settings.json`). See "Settings drift" |
+| This clone's Git clean filter and index flags | configure | Apply the commands under "Settings drift" |
 | `~/.claude/mcp/playwright.json` | symlink | `always/mcp/playwright.json` (on-demand MCP server definition — see "MCP servers load on demand") |
 | `~/.claude/mcp/playwright-browser.json` | symlink | `always/mcp/playwright-browser.json` (headless Chromium options, the default) |
 | `~/.claude/mcp/playwright-browser-headed.json` | symlink | `always/mcp/playwright-browser-headed.json` (headed variant, selected per session via `PLAYWRIGHT_MCP_BROWSER_CONFIG`) |
@@ -240,26 +240,27 @@ its frontmatter is identical across harnesses and points to
 
 ### Settings drift
 
-`always/settings.json` and `pi/settings.json` are symlinked, so the harnesses
-rewrite them in place: Claude Code's `/model` and `/effort` rewrite (or delete)
-`model`, `effortLevel` and `modelSettings`; plugin installs and cloud sync rewrite
-`enabledPlugins`, `extraKnownMarketplaces`, `autoCompactWindow`, and the UI toggles; Pi's `/model`
-and thinking toggles rewrite `defaultProvider`, `defaultModel`,
-`defaultThinkingLevel`, `lastChangelogVersion`, and `theme`. **This drift is
-expected — do not "reconcile" it**, and never read a HEAD value of those keys
-as a cross-machine default. Agents never ask about, flag, review, or edit
-those keys: they reflect the config on the user's machine at that moment. In a
-diff review they are not findings, and a commit leaves their hunks unstaged. The repo owns only `permissions` and `hooks` in
-`always/settings.json` and `packages` in `pi/settings.json`; a plain-copy
-`~/.claude/settings.json` is compared on those blocks alone.
+Claude Code and Pi rewrite their symlinked settings files. Their model,
+effort, and other session preferences belong to the machine. Preserve those
+choices when applying shared settings. The repo owns Claude's `permissions`
+and `hooks` and Pi's `packages`. A plain-copy `~/.claude/settings.json` is
+audited on those two Claude blocks.
 
-`model`, `effortLevel` and `modelSettings` never reach git: `.gitattributes`
-runs `always/settings.json` through `always/scripts/settings-clean-filter.py`,
-which drops them; the contract table wires it once per clone. A pull that changes the file resets those keys to Claude Code's defaults;
-re-run `/model` or `/effort`. Other drift still shows in `git status`; leave
-its hunks unstaged (`git add -p`) when committing settings changes.
-`pi/settings.json` instead takes `git update-index --skip-worktree` per
-machine; lift it (`--no-skip-worktree`) to edit or pull changes to that file.
+Configure the clean filter in each clone before staging settings. This also
+updates older clones whose filter command lacked `%f` and clears either
+file's old skip-worktree flag.
+
+```bash
+git config --local filter.claude-local-settings.clean "python3 always/scripts/settings-clean-filter.py %f"
+git update-index --no-skip-worktree -- always/settings.json pi/settings.json
+```
+
+Git can report a settings file as modified after a session preference changes
+its size even when the filtered `git diff` is empty. Check the diff and leave
+an empty diff alone. If you want to clear that status entry, `git add` the
+specific file after confirming its diff is empty. Stage only intentional
+shared settings changes when the diff has content. A pull that rewrites a
+settings file can reset session preferences. Restore them through the harness.
 
 ### MCP servers load on demand
 
