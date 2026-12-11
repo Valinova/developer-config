@@ -339,7 +339,7 @@ t="$ID-x1"
 run x1 bash "$XE" "$t" "$BRIEF" --foreground
 assert_eq "$RC" "0" "codex fg rc"
 assert_eq "$(cat "$FAKE_DIR/codex.argv")" "$(printf '%s\n' exec --sandbox workspace-write --dangerously-bypass-hook-trust \
-  -c model=$SOL -c model_reasoning_effort=high -c service_tier=default --json "do the thing")" "codex default argv"
+  -c model=$ASTRA -c model_reasoning_effort=high -c service_tier=default --json "do the thing")" "codex default argv"
 assert_eq "$(reg "$CODEX_REG" "$t")" "\
 ts=TS agent=codex source=claude-code task=$t event=start cwd=$REPO_TOP status=running log_path=/tmp/codex-$t.log
 ts=TS agent=codex source=claude-code task=$t event=session_captured status=running session_id=$CODEX_SID
@@ -364,7 +364,7 @@ pass "codex-exec heads the brief with the dispatcher's session id, foreground an
 run x1-resume bash "$XR" "$t" "$BRIEF" --foreground --effort xhigh
 assert_eq "$RC" "0" "codex resume rc"
 assert_eq "$(cat "$FAKE_DIR/codex.argv")" "$(printf '%s\n' exec resume --dangerously-bypass-hook-trust \
-  -c model=$SOL -c model_reasoning_effort=xhigh -c service_tier=default --json "$CODEX_SID" "do the thing")" "codex resume argv"
+  -c model=$ASTRA -c model_reasoning_effort=xhigh -c service_tier=default --json "$CODEX_SID" "do the thing")" "codex resume argv"
 assert_eq "$(reg "$CODEX_REG" "$t" | tail -2)" "\
 ts=TS agent=codex source=claude-code task=$t event=resume_started status=running session_id=$CODEX_SID log_path=/tmp/codex-$t-resume.log reason=
 ts=TS agent=codex source=claude-code task=$t event=resume_closed status=closed session_id=$CODEX_SID log_path=/tmp/codex-$t-resume.log reason=" "codex resume lines"
@@ -375,10 +375,14 @@ pass "--model/--effort/--service-tier reach codex; resume lines and post-run"
 
 # A selected role resolves through CODEX_MODELS on exec and resume; an exact
 # slug, a deliberate old pin included, still passes verbatim (m1 row above).
-run x1-astra bash "$XE" "$ID-xrole" "$BRIEF" --foreground --model astra
-assert_eq "$(argv_model)" "model=$ASTRA" "codex exec astra"
-run x1-astra-resume bash "$XR" "$t" "$BRIEF" --foreground --model astra
-assert_eq "$(argv_model)" "model=$ASTRA" "codex resume astra"
+for role in sol astra; do
+  expected=$ASTRA
+  [[ "$role" == sol ]] && expected=$SOL
+  run "x1-$role" bash "$XE" "$ID-xrole-$role" "$BRIEF" --foreground --model "$role"
+  assert_eq "$(argv_model)" "model=$expected" "codex exec $role"
+  run "x1-$role-resume" bash "$XR" "$t" "$BRIEF" --foreground --model "$role"
+  assert_eq "$(argv_model)" "model=$expected" "codex resume $role"
+done
 run x1-oldpin-resume bash "$XR" "$t" "$BRIEF" --foreground --model gpt-5.6-sol
 assert_eq "$(argv_model)" "model=gpt-5.6-sol" "codex resume explicit old pin"
 pass "roles resolve on exec and resume; explicit slugs pass verbatim"
@@ -394,7 +398,7 @@ no_dispatch() {  # no_dispatch <label> <lib> <wrapper> <task> <role|"" for defau
   rm -f "$FAKE_DIR/codex.argv"
   CODEX_REGISTRY_LIB="$2" run "$1" bash "$3" "$4" "$BRIEF" --foreground ${5:+--model "$5"}
   [[ "$RC" -ne 0 && ! -e "$FAKE_DIR/codex.argv" ]] || fail "$1: codex dispatched (rc=$RC)"
-  assert_has "$ERR" "CODEX_MODELS['${5:-sol}']" "$1 names the role"
+  assert_has "$ERR" "CODEX_MODELS['${5:-astra}']" "$1 names the role"
 }
 EMPTY=$(bad_lib empty "{}")
 NOASTRA=$(bad_lib noastra "{'sol': '$SOL'}")
@@ -403,7 +407,7 @@ WRONGFAM=$(bad_lib wrongfam "{'sol': '$SOL', 'astra': '$SOL'}")
 no_dispatch x-map-empty-default "$EMPTY" "$XE" "$ID-xnomap" ""
 no_dispatch x-map-empty-astra "$EMPTY" "$XE" "$ID-xnomap" astra
 no_dispatch x-map-noastra "$NOASTRA" "$XR" "$t" astra
-no_dispatch x-map-blank-sol "$BLANK" "$XR" "$t" ""
+no_dispatch x-map-blank-sol "$BLANK" "$XR" "$t" sol
 no_dispatch x-map-wrongfam "$WRONGFAM" "$XE" "$ID-xnomap" astra
 pass "empty, missing, blank or wrong-family mappings fail before dispatch"
 

@@ -160,7 +160,10 @@ family and rung under `model-selection.md` "Harness seats" and pass the
 family; the wrappers resolve it. The wrappers' fallback values apply when
 flags are omitted.
 
-- `--model` — `sol` (default) or `astra` resolves to the approved ID owned by `CODEX_MODELS` in `always/scripts/lib/codex_registry.py`, failing before dispatch if that mapping is missing or malformed; any other value is an explicit per-call slug, passed through without validation.
+- `--model` accepts the `astra` and `sol` aliases. The registry resolves
+  aliases and the omitted flag to their approved IDs. A missing or
+  malformed mapping fails before dispatch. An explicit slug passes through
+  without validation.
 - `--effort LEVEL` — passed through verbatim without validation. The CLI decides wire support. Wrapper defaults are not a task's effort floor.
 - `--service-tier TIER` — default `default`; `priority` (the Fast 2x tier) is **user-opt-in only**: pass it only when the user has explicitly directed it for that run or session. Pipeline/command docs must never pin `priority` as their default tier. The wrapper never infers a tier from effort.
 

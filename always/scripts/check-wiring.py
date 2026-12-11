@@ -213,15 +213,15 @@ def audit_merge(harness, root):
         # the role names, so these hold exact IDs, re-merged on every upgrade.
         # The primary's role is the user's pick; only its version is checked.
         approved = sorted(resolve_model(family) for family in CODEX_FAMILIES)
-        sol = resolve_model("sol")
+        default_model = resolve_model()
         checks = [
             ('approval_policy = "on-request"',
              config.get("approval_policy") == "on-request"),
             ('approvals_reviewer = "auto_review"',
              config.get("approvals_reviewer") == "auto_review"),
             ("model = one of {}".format(approved), config.get("model") in approved),
-            ('[agents] default_subagent_model = "{}"'.format(sol),
-             config_value(config, "agents", "default_subagent_model") == sol),
+            ('[agents] default_subagent_model = "{}"'.format(default_model),
+             config_value(config, "agents", "default_subagent_model") == default_model),
             ('[agents] default_subagent_reasoning_effort = "high"',
              config_value(config, "agents", "default_subagent_reasoning_effort") == "high"),
         ]

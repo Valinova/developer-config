@@ -39,7 +39,7 @@ set -euo pipefail
 TASK=""
 BRIEF=""
 MODE="background"
-MODEL="sol"
+MODEL=""
 EFFORT="high"
 SERVICE_TIER="default"
 
@@ -59,7 +59,7 @@ Arguments:
 Options:
   --foreground              Block until codex completes.
   --model MODEL             sol | astra (approved IDs in lib/codex_registry.py) or an
-                            exact slug, passed verbatim. Default: sol.
+                            exact slug, passed verbatim. Omit to use the registry default.
   --effort LEVEL            Reasoning effort (none|low|medium|high|xhigh|max). Default: high.
   --service-tier TIER       Service tier for this resumed run. Default: default.
                             Pass "priority" for the Fast (2x) tier.
@@ -175,8 +175,8 @@ register_entry() {
 # Always redirect stdin from /dev/null for the same reason as codex-exec.sh.
 
 # Mirror codex-exec.sh: model / effort / tier come from flags (--model / --effort /
-# --service-tier), else these defaults (sol / high / default). Consumers that
-# want a non-default tier should pass the same choice on resume. Real `-c` overrides.
+# --service-tier) with the model fallback from the registry. Pass the same
+# non-default tier on resume to keep it. These are real `-c` overrides.
 CODEX_MODEL_OVERRIDES=(
   -c "model=${MODEL}"
   -c "model_reasoning_effort=${EFFORT}"

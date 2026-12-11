@@ -20,13 +20,9 @@ still apply.
 
 - The session model is the machine's local config (`model-selection.md`
   "Harness seats").
-- Default `subagent` seats in Pi use the `openai-codex` subscription route
-  (avoiding metered OpenRouter unless the user explicitly selects it):
-  **Sol** (`openai-codex/gpt-6.2-sol` or latest Sol in the catalog) for
-  medium/standard difficulty, and **Astra** (`openai-codex/gpt-6.2-astra` or
-  latest Astra in the catalog) for higher difficulty, with effort rungs from
-  `model-selection.md` "Harness seats". Cross-family review rules still apply
-  when the author is a Codex model.
+- Default `subagent` calls use the `openai-codex` subscription provider.
+  Choose the Codex seat and effort under `model-selection.md` "Harness seats".
+  Cross-family review rules still apply when the author is a Codex model.
 - Native Anthropic on Pi bills the API: an `anthropic/…` `subagent` runs only
   when the user names it, and the subscription-only Opus rule in canonical
   "Harness seats" does not authorize it.
@@ -40,13 +36,13 @@ member of the chosen family with Pi's authenticated `/model` picker or
 Use `xai` for Grok, `openai-codex` for Codex seats, `anthropic` for an
 explicitly authorized Claude model, and `deepseek` for DeepSeek Flash.
 `instructions/coding-orchestration.md` "Auth doctrine (hard rules)" owns
-provider routing. In Pi the prefix names an **authenticated Pi provider**, not
-the model's vendor: `openai/gpt-6.2-astra` is OpenRouter's slug, while the
-subscription route is `openai-codex/gpt-6.2-astra`; and `deepseek-v4-flash` does
-not exist in the `deepseek` provider, whose model is `deepseek-flash`. A wrong
-pair does not error at dispatch; it falls through to metered OpenRouter and
-surfaces as a mid-run 402. Confirm the pair resolves inside the owning
-provider (`/model` or `~/.pi/agent/models-store.json`) before dispatch.
+provider routing. For an OpenAI subscription dispatch, use
+`openai-codex/<model-id>` with the ID from Pi's authenticated provider
+catalog. The `openai/<model-id>` form addresses OpenRouter. Use
+`deepseek/deepseek-flash` for DeepSeek Flash. An unrecognized pair can fall
+through to metered OpenRouter and surface as a mid-run 402. Confirm the pair
+resolves inside the owning provider (`/model` or `pi --list-models`)
+before dispatch.
 
 **Hard constraints, restated because a prohibition must not depend on a
 lookup:** never Haiku, never Sonnet, and Pi does not farm `claude -p`.

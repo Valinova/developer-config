@@ -25,7 +25,7 @@ CODEX_PERMISSIONS = (
 CODEX_CONFIG = (
     CODEX_PERMISSIONS
     + f'model = "{ASTRA}"\n'
-    + f'[agents]\ndefault_subagent_model = "{SOL}"\n'
+    + f'[agents]\ndefault_subagent_model = "{ASTRA}"\n'
     + 'default_subagent_reasoning_effort = "high"\n'
 )
 
@@ -48,7 +48,7 @@ class MergeTests(unittest.TestCase):
     def test_equivalent_toml_syntax_is_accepted(self):
         self.assertFalse(self.audit(
             CODEX_PERMISSIONS + f"model = '{ASTRA}'\n"
-            + f"agents = {{ default_subagent_model = '{SOL}', "
+            + f"agents = {{ default_subagent_model = '{ASTRA}', "
             "default_subagent_reasoning_effort = 'high' }\n"
         ))
 
@@ -59,19 +59,19 @@ class MergeTests(unittest.TestCase):
         for primary in (ASTRA, SOL):
             with self.subTest(primary=primary):
                 self.assertFalse(self.audit(
-                    CODEX_CONFIG.replace(f'model = "{ASTRA}"', f'model = "{primary}"')))
+                    CODEX_CONFIG.replace(f'model = "{ASTRA}"', f'model = "{primary}"', 1)))
         for name, old, new in (
             ("primary missing", f'model = "{ASTRA}"\n', ''),
             ("primary old Sol", f'model = "{ASTRA}"', 'model = "gpt-6.1-sol"'),
             ("primary old Astra", f'model = "{ASTRA}"', 'model = "gpt-6-astra"'),
             ("primary unknown", f'model = "{ASTRA}"', 'model = "gpt-6.2-luna"'),
-            ("subagent is Astra", f'default_subagent_model = "{SOL}"',
-             f'default_subagent_model = "{ASTRA}"'),
-            ("subagent old pin", f'default_subagent_model = "{SOL}"',
+            ("subagent is Sol", f'default_subagent_model = "{ASTRA}"',
+             f'default_subagent_model = "{SOL}"'),
+            ("subagent old pin", f'default_subagent_model = "{ASTRA}"',
              'default_subagent_model = "gpt-6.1-sol"'),
         ):
             with self.subTest(name):
-                self.assertTrue(self.audit(CODEX_CONFIG.replace(old, new)))
+                self.assertTrue(self.audit(CODEX_CONFIG.replace(old, new, 1)))
 
     def test_codex_command_review_cannot_silently_be_disabled(self):
         config = CODEX_CONFIG

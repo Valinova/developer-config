@@ -20,16 +20,18 @@ task's complexity picks the rung; complex work takes the higher side.
 |---|---|---|
 | Orchestrate | Opus or Fable, the user's `/model` pick | Astra |
 | Mechanical (retrieval, recon, a tail with an exact spec) | Sonnet @ `medium`–`high` | Sol @ `medium`–`high` |
-| Work (implement, research, docs fold, judged exploration) | Opus, fresh native `Agent` @ `medium`–`high` | Sol @ `high`–`xhigh`; Astra @ `medium`–`high` when long-horizon, cross-cutting, or a Sol pass failed the gate |
+| Work (implement, research, docs fold, judged exploration) | Opus, fresh native `Agent` @ `medium`–`high` | Astra @ `medium`–`high` |
 | Browser walk, when delegated per `browser-test` (why: rationale.md#opus-browser-walks) | Opus (Sonnet for a purely scripted walk) @ `medium` | — |
-| Review, contained | Sol @ `high`–`xhigh`, Codex wrappers | Opus @ `high`, `claude -p` |
+| Review, contained | Astra @ `high`–`xhigh` | Opus @ `high`, `claude -p` |
 | Review, complex or cross-cutting | Astra @ `high`–`xhigh` | Fable @ `high` with nested Opus discovery |
 
 - **Use the latest available model in the chosen family.** Pass the harness's
-  family alias where supported (Claude CLI `fable`, `opus`, `sonnet`). When a
-  dispatch requires an exact ID, resolve the current family member from that
-  harness's live schema or model catalog (Codex: the newest `gpt-*-<family>`
-  slug in `~/.codex/models_cache.json`). A catalog is only as new as its CLI:
+  family alias where supported (Claude CLI `fable`, `opus`, `sonnet`; Codex
+  wrappers `astra`, `sol`, with IDs owned by `CODEX_MODELS` in
+  `always/scripts/lib/codex_registry.py`). When a dispatch requires an exact
+  ID, resolve it from the harness's live schema or the catalog for the
+  selected provider. For Codex CLI, compare the approved IDs against
+  `~/.codex/models_cache.json`. A catalog is only as new as its CLI:
   before the first cross-family dispatch of a session, compare the dispatched
   CLI's version with the published latest (`codex --version` vs
   `npm view @openai/codex version`; `claude --version` vs

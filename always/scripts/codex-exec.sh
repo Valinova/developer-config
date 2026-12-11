@@ -28,7 +28,7 @@ set -euo pipefail
 TASK=""
 BRIEF=""
 MODE="background"
-MODEL="sol"
+MODEL=""
 EFFORT="high"
 SERVICE_TIER="default"
 
@@ -43,7 +43,7 @@ Arguments:
 Options:
   --foreground    Block until codex completes. Default is background dispatch.
   --model MODEL   sol | astra (approved IDs in lib/codex_registry.py) or an
-                  exact slug, passed verbatim. Default: sol.
+                  exact slug, passed verbatim. Omit to use the registry default.
   --effort LEVEL  Reasoning effort (none|low|medium|high|xhigh|max). Default: high.
   --service-tier TIER
                   Service tier for this run. Default: default.
@@ -160,8 +160,8 @@ write_post_run_summary() {
 
 # Deterministic model overrides for delegated tasks. Model / effort / tier come
 # from flags (--model / --effort / --service-tier) — consumers pass what they need
-# per run, otherwise these defaults apply (sol / high / default). These are
-# real `-c` config overrides (strict-config validated), not guidance.
+# per run. The model fallback comes from the registry. These are real `-c`
+# config overrides (strict-config validated).
 CODEX_MODEL_OVERRIDES=(
   -c "model=${MODEL}"
   -c "model_reasoning_effort=${EFFORT}"

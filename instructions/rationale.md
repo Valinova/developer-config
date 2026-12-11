@@ -237,19 +237,10 @@ resolution cost and keeps history linear and free of update-merge bubbles.
 
 ### effort
 
-Knees (vendor benchmarks): Opus 5.5 at `medium` on
-repo code and `high` on long agentic/terminal work; Sol at `high`; Astra
-gains on every benchmark from `medium` to `high` and nothing past it; Fable
-gains little past `high`. No family shows a notable `xhigh` gain — at best
-≈+2 on agentic evals for 1.4–1.9x, and lower on merge-readiness evals,
-where out-of-scope changes grow with effort. Sol above `high` is cheap and
-gains a little (max ≈ Astra `medium` on FrontierCode Extended, 3.5 below it
-on DeepSWE). These measurements are Sol 6; Sol 6.1 replaced it as the
-Codex default on 2026-09-29, and Astra's margin shows only on deeply complex
-work. Claude models stay capped at `high` because `xhigh` worsened results
-in the user's use, even on complex implementations. Codex models may run
-to `xhigh`: Sol is cheap and the user's experience favours `high`–`xhigh`;
-Codex reviews run `high`–`xhigh`.
+Earlier vendor benchmarks showed diminishing returns above `high` and
+more out-of-scope changes at higher effort on merge-readiness evaluations.
+Claude models stay capped at `high` because `xhigh` worsened results in
+the user's experience, even on complex implementations.
 
 ### session-effort
 
@@ -261,10 +252,9 @@ at are transient TUI state, never the intended baseline.
 
 ### cross-family-review
 
-Genuine cross-family review catches what same-family review misses: a
-Claude pass over Fable-orchestrated code reliably finds nothing. So
-Claude-authored work (Opus implements under Fable) goes to Sol 6.1 at the
-gates (Astra when complex or cross-cutting), and Codex-authored work to Opus or, when complex, Fable.
+Reviewing across model families helps catch shared blind spots. In our
+workflow, Claude review passes repeatedly found no issues in work that
+Claude had already authored and orchestrated.
 
 ### adversarial-bloat
 

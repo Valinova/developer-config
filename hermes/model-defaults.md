@@ -19,11 +19,11 @@ contracts.
   Hermes-native Anthropic or the Claude subscription plugin as an automatic
   route. The plugin was tried as the session brain and was not reliable;
   do not put it back without an explicit ask. Farm-out Codex goes through the
-  shared `~/.claude/scripts/codex-*.sh` wrappers (ChatGPT sub). Hermes
-  conversation, when it is Codex, uses `provider: openai-codex` and the current
-  Sol model from the picker. Choose its expanded-context entry when offered
-  (`-900k` is stripped on the wire). Leave `model.context_length` unset so
-  Hermes uses the picker entry's budget.
+  shared `~/.claude/scripts/codex-*.sh` wrappers (ChatGPT sub). For a Codex
+  conversation, use `provider: openai-codex` and resolve the orchestration seat
+  in `model-selection.md` through the Hermes picker. Choose its
+  expanded-context entry when offered (`-900k` is stripped on the wire).
+  Leave `model.context_length` unset so Hermes uses the picker entry's budget.
 
 ## Machine-local vs owned here
 

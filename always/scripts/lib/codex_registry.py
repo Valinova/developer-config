@@ -80,7 +80,7 @@ CODEX_FAMILIES = ("sol", "astra")
 #: Approved wire ID per family. Upgrading is a deliberate edit of this line once
 #: the installed Codex catalog lists the slug; check-wiring.py audits the catalog
 #: and ~/.codex/config.toml, Hermes model_drift_check.py audits its configs.
-CODEX_MODELS = {"sol": "gpt-6.2-sol", "astra": "gpt-6.2-astra"}
+CODEX_MODELS = {"sol": "gpt-6.2-sol", "astra": "gpt-6.3-astra"}
 
 
 class CodexModelError(RuntimeError):
@@ -88,9 +88,9 @@ class CodexModelError(RuntimeError):
 
 
 def resolve_model(choice: str = "") -> str:
-    """A family (empty means Sol) -> its approved ID. Any other value is an
+    """A family (empty means Astra) -> its approved ID. Any other value is an
     explicit per-call slug, old pins included, and passes through unchanged."""
-    family = choice or "sol"
+    family = choice or "astra"
     if family not in CODEX_FAMILIES:
         return choice
     model = CODEX_MODELS.get(family)

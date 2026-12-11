@@ -15,7 +15,7 @@
 #   $CODEX_REGISTRY              registry path (honours $CODEX_REGISTRY_PATH)
 #   $CODEX_DEFAULT_TIMEOUT_SEC   90min legacy Hermes default (codex_exec.sh, codex_delegate.py)
 #   $CODEX_HEALTH_CHECK_SEC      45s no-JSON-event stall threshold
-#   resolve_codex_model [sol|astra|SLUG]   approved ID for a family (default sol); other slugs verbatim
+#   resolve_codex_model [sol|astra|SLUG]   approved family ID or an explicit slug verbatim
 #   registry_append KEY VALUE ...          append one canonical line
 #   extract_session_id <log>               thread_id from a --json log
 #   extract_final_message <log>            last agent_message text

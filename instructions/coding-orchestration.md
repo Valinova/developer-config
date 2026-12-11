@@ -56,7 +56,8 @@ Hermes reaches the Claude seat selected under `model-selection.md` via `claude -
 
 When the user is in an interactive Claude Code session (terminal or IDE), Claude Code invokes Codex directly for cross-family review. This is Claude Code's own internal toolchain — Hermes is not involved.
 
-**When:** A key gate under `dispatch-bootstrap.md` "External calls" (the plan/scope review, the final `rev`), or a Sol implement pass the user named for that dispatch.
+**When** a key gate under `dispatch-bootstrap.md` "External calls" calls for
+Codex, or the user selects Codex for an implementation pass.
 
 **How it works:**
 1. Claude Code (Opus under the Fable orchestrator) produces the plan or diff
@@ -98,9 +99,9 @@ orchestrator
 partitions, validates, deduplicates, audits, and synthesizes; the subagents own
 deep code review.
 
-Direct fixes are sequential Opus implementation passes; Sol implements
-only when the user names it. Select effort under `model-selection.md`, and
-audit one pass before starting the next.
+Direct fixes are sequential Opus implementation passes unless the user
+overrides the seat. Select effort under `model-selection.md` and audit
+one pass before starting the next.
 
 The same orchestrator session writes the concise PR-scoped `REVIEW.md`, including
 coverage, implementation efforts, rejected findings, nuanced discussion items,
