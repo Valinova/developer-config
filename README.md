@@ -54,8 +54,8 @@ always/
   skills/         Harness-neutral skills linked into Claude, Codex, Pi, Grok
                   Build, and Antigravity: browser-test, ci-speed,
                   clearcut-review, code-simplifier, com, comall, comment-audit,
-                  convex-mcp, docs, no-use-effect, security-audit,
-                  simplicity-audit.
+                  convex-mcp, docs, no-use-effect, retro, security-audit,
+                  simplicity-audit, ui-review.
   mcp/            On-demand MCP server definitions (Playwright).
   settings.json   User-global ~/.claude/settings.json.
 antigravity/      model-defaults.md (Antigravity card), rules/ (always_on
