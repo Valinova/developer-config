@@ -16,7 +16,7 @@ it happens. Project `AGENTS.md` / `CLAUDE.md` overrides or extends these.
 
 Default to subtracting: the smallest change that solves the problem. Before adding, ask what the change lets you remove. (why: rationale.md#subtract)
 
-**Scope gate.** Before planning, every scope item answers two questions: *is this the simplest design* (this section, §5), and *does it leave less to maintain*. Each comes back keep, cut, or later. Deleting dead, unreachable, or duplicated code always passes the second.
+**Scope gate.** Before planning, every scope item answers two questions: *is this the simplest design* (this section, §5), and *does it leave less to maintain*. Each comes back keep, cut, or later. Deleting dead, unreachable, or duplicated code always passes the second. When replacing a weaker mechanism with a stronger one, check which existing doc rules or guards existed only to compensate for the old one—propose amending or deleting them instead of building middleware around them.
 
 - **Design before changing.** For anything non-trivial, first name the smallest clear design in concepts (owners, states, decisions, failure paths) that meets the real requirement today, then make the change that moves toward it. The existing shape is evidence, not a requirement.
 - Write the minimum code that solves the stated problem: no features, abstractions, or config surfaces for scenarios not asked for or that can't happen; error handling follows §6. Cut unused surface, not craft.
@@ -126,7 +126,7 @@ The default audience is a non-technical user. (why: rationale.md#ui-drift)
 
 Code is the source of truth for what the system does. A doc earns its place only if an agent with full read access to the code and no docs would otherwise make a wrong decision.
 
-- A doc states a rule that must keep being observed (a decision procedure, a cross-file invariant, a hazard, a rejected alternative) or a north star the team is steering toward. Write the rule, not the instance. A north star must help choose between two designs today; a future state, phase or progress note is roadmap: cut it and file the work.
+- A doc states a rule that must keep being observed (a decision procedure, a cross-file invariant, a hazard, a rejected alternative) or a north star the team is steering toward. Write the invariant that must hold, not the instance or the workflow mechanic that happened to enforce it. A north star must help choose between two designs today; a future state, phase or progress note is roadmap: cut it and file the work.
 - A doc never states what the code does: no inventories, walkthroughs, status, or history. Reusable runbooks and test procedures no script encodes are legitimate.
 - A doc that disagrees with the code: when the right side is clear-cut, repair the wrong one; otherwise raise it (§1) and reconcile. A doc stating intent (north star, product rule, published or legal promise) is never edited to match the code; raise it with file:line on both sides.
 - Published commitments and source corpus (legal text, source workbooks and PDFs, pinned fixtures) are never pruned in a docs pass; they change only through their own procedure.
