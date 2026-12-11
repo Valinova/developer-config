@@ -1,0 +1,7 @@
+interface:
+  display_name: "Retro"
+  short_description: "Retroactive architecture review leading with first-principles breakthroughs"
+  default_prompt: "Use $retro to run a read-only retroactive architecture review on this area or recent PR window."
+
+policy:
+  allow_implicit_invocation: false
