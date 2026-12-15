@@ -16,7 +16,7 @@ Autonomous pentest agents are public and cheap to run. Assume an attacker who
 holds one low-trust credential (a customer, vendor, or self-registered account,
 or an API key) and an agent that enumerates the deployed surface, calls
 everything the client bundle can call, retries every variation for free, and
-keeps the request and response as proof. Four consequences shape every unit:
+keeps the request and response as proof. Five consequences shape every unit:
 
 - **The server is the only boundary.** Every callable function and route is
   known to the attacker. "The UI never calls it" protects nothing.
@@ -27,8 +27,11 @@ keeps the request and response as proof. Four consequences shape every unit:
   non-production environments, forgotten hosts, and provider settings are what
   such a tool finds first. Source cannot settle them: each becomes a named
   check for the owner.
+- **Small gaps chain.** Two or three low-severity gaps can cross a boundary none
+  crosses alone; model, cloud, and CI credentials are what a chain reaches for.
 - **Known holes in the exposed stack are found fast.** Advisories against
-  internet-facing packages are in scope.
+  internet-facing packages are in scope, read at the upstream source: audit
+  databases lag.
 
 ## The bar
 
@@ -40,7 +43,7 @@ finding. Every claim ends in one of four states:
 | State | Meaning |
 |---|---|
 | `confirmed` | Full trace read from source, no preventing layer. Only these carry severity. |
-| `needs-check` | Source supports it; one fact outside source decides it. Names that fact and the exact, non-destructive check the owner performs. |
+| `needs-check` | Source supports it; one fact outside source decides it. Names that fact and the exact, non-destructive check the owner performs (on non-production first, against their own object when live). |
 | `needs-decision` | The code permits something the repo's docs do not address, or two documented rulings disagree. Options in a line each, with a recommendation. |
 | `rejected` | Refuted by source, a visible control, or a documented decision (cite the line). |
 
@@ -48,7 +51,10 @@ finding. Every claim ends in one of four states:
 security posture. Where it is silent: the external boundary first (signed-out,
 low-trust accounts, machine credentials); among insiders only separation of
 duties, money movement, and destruction of data. Other insider-only gaps are
-one-line notes. Small fixes ride along only when clear-cut (principles §3).
+one-line notes. When recon finds no account an outsider can obtain, a signed-in
+employee is an insider: the insider rule applies and `low_trust_account` is not
+used for them; say so in the recon summary. Small fixes ride along only when
+clear-cut (principles §3).
 
 ## The repo's security profile
 
@@ -83,15 +89,20 @@ the plan review supplies it before code lands.
 
 1. **Scope and posture.** Whole repository by default, or the surface the user
    named. Record the commit and whether the tree is dirty. Read the repo's
-   security profile (below), its open issues, and its mechanical guards, so
-   hunters neither re-report known work nor re-prove what a check already
-   enforces.
+   security profile (below), its open issues, its mechanical guards, and its
+   `simplified:` markers on the audited paths, so hunters neither re-report
+   known work nor re-prove what a check or marker already settles.
 2. **Recon (the orchestrator, cheaply).** Write a one-page summary to scratch:
-   the principal ladder, lowest trust first; every entry surface with counts
+   the principal ladder, lowest trust first (noting whether external access is
+   open, invite-only, or machine-only); every entry surface with counts
    (HTTP routes, callable functions by builder or middleware, webhooks, inbound
    mail, crons, machine credentials, model tools); for each identity-establishing
    wrapper, what it checks **and what it does not**; the canonical
-   authorization owners; and the deployment facts source cannot show.
+   authorization owners; a lightweight advisory-lag check on the repo's top ~5
+   internet-facing runtime packages (the run's one network read; use a generic
+   client name and send package names and versions only); and the deployment
+   facts source cannot show, grouped by provider (`lenses.md` owns the provider
+   list).
 3. **Units.** Seed from [lenses.md](lenses.md). A unit is a surface, a
    principal, and a question. The callable-endpoint classification is split so
    one hunter owns at most about 150 endpoints.
@@ -99,13 +110,17 @@ the plan review supplies it before code lands.
    recon summary, its units, and the peer-owned units it must not duplicate.
    Every unit comes back `covered`, `candidate`, or `blocked`; a partly read
    unit is `blocked`, never `covered`.
-5. **Handoffs and critic.** Collect every hunter's `Uncovered` list and check
-   that the receiving hunter closed each one. Then one fresh critic compares
-   the unit tables against the source for unmapped entry points, parallel paths
-   checked on one side only, lifecycle states, and (the class hunters miss
-   most) values and channels nobody traced even though every function was
-   mapped. Run one gap wave on what it and the open handoffs name. Do not loop:
-   state what stayed uncovered.
+5. **Handoffs, critic, and compound-risk synthesis.** Collect every hunter's
+   `Uncovered` list and check that the receiving hunter closed each one. Then one
+   fresh critic compares the unit tables against the source (recording the exact
+   command that computed entry-surface counts) for unmapped entry points,
+   parallel paths checked on one side only, lifecycle states, and (the class
+   hunters miss most) values and channels nobody traced even though every
+   function was mapped. The critic may also join hardening notes and low
+   candidates into a chain, kept only when it crosses a boundary no link crosses
+   alone and every link is `[read]`; a chain is a candidate and goes to a
+   verifier. Run one gap wave on what the critic and open handoffs name. Do not
+   loop: state what stayed uncovered.
 6. **Verifiers.** Each candidate that clears the posture goes to a fresh agent
    that did not find it, with [verifier-brief.md](verifier-brief.md) and the
    instruction to refute it. A small single-site claim the orchestrator can
@@ -116,9 +131,12 @@ the plan review supplies it before code lands.
 
 ## Report
 
-1. **Findings**, most consequential first, one table: what, state, severity,
-   who can do it, `path:line`, fix size, clear-cut or decision.
-2. **Checks for the owner**: each `needs-check` as one action in one place.
+1. **Findings**, opening with what a signed-out caller and each machine
+   credential can reach before any insider table, then most consequential first,
+   one table: what, state, severity, who can do it, `path:line`, fix size,
+   clear-cut or decision.
+2. **Checks for the owner**: each `needs-check` as one non-destructive action,
+   ordered by risk, with what a bad answer would mean.
 3. **Decisions**: each `needs-decision` with options and a recommendation.
 4. **Clear-cut small fixes**, one line each.
 5. **Coverage**: units and their dispositions, what was accepted by a cited

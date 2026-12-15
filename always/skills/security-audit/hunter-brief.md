@@ -59,12 +59,15 @@ Not candidates (drop, or one line under hardening):
 - script injection in a framework that escapes by default, without a raw sink;
 - user content in a model prompt by itself;
 - a fetch where the attacker controls only the path, not the host or protocol;
-- theoretical races with no concrete bad state; open redirects without a
-  concrete credential or token impact;
+- speculative races with no concrete bad state (a check-then-act outside a
+  transaction on money, approval state, a single-use token, or a spend ceiling
+  is concrete: keep it);
+- open redirects outside a sign-in, OAuth, or session flow;
 - missing client-side checks (the server is the boundary);
 - a same-principal action presented as privilege gain; test-only files;
-- a behaviour the repo's docs declare intended (cite the line and mark the
-  unit covered), and anything the recon summary lists as already known.
+- a behaviour the repo's docs or a `simplified:` marker at the site declare
+  intended (cite the line and mark the unit covered), and anything the recon
+  summary lists as already known.
 
 Unguessable IDs are not authorization: an ID a principal legitimately learns
 elsewhere still needs a check. Environment variables are trusted.
@@ -117,7 +120,7 @@ If you cannot state the concrete damage, the severity is lower than it feels.
 - regression test: what it asserts and which existing suite it extends
 
 ## Clear-cut small fixes     (one line each, `path:line`)
-## Hardening notes           (at most five)
+## Hardening notes           (at most five; prefix `[chainable]` when another gap could use it)
 ## Uncovered                 (surface, boundary, starting paths, which peer owns it)
 ```
 

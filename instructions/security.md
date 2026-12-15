@@ -10,12 +10,15 @@ procedure: apply judgment.
   runtime. Ask before adding one. Own a thin slice of a big package or a small utility
   (prefer ~30 lines of owned code); keep maintained dependencies for crypto, auth, TLS and
   complex formats.
-- pnpm or bun, never npm. Install scripts stay blocked; allowlisting one is a decision:
-  read what it runs first, and run it in a sandbox when unsure. In bun that takes
-  `trustedDependencies: []`; absent, bun runs scripts for its built-in trusted list.
+- pnpm or bun, never npm. Install scripts stay blocked (an implicit `binding.gyp`
+  build counts); allowlisting one is a decision: read what it runs first, and run
+  it in a sandbox when unsure. In bun that takes `trustedDependencies: []`; absent,
+  bun runs scripts for its built-in trusted list.
 - Apps pin exact versions, commit the lockfile, and install frozen in CI.
 - Cooldown: no version younger than 48 hours, enforced by the package manager's minimum
-  release age; exceptions are named exact versions.
+  release age; exceptions are named exact versions. A security release for an
+  internet-facing runtime package is taken the day it ships, as a named cooldown
+  exception; read the upstream notice, since audit databases lag by weeks.
 - Registry only, direct or transitive: no git, URL or tarball dependencies. Refuse trust
   downgrades where supported; exceptions are exact versions with the publisher verified.
   bun refuses neither, so a bun repo fails its gate and root `postinstall` on any
@@ -24,7 +27,14 @@ procedure: apply judgment.
   Overrides are floors, removed when nothing needs them; accepted findings say why.
 - Parsers of untrusted input stay minimal, bounded and fail closed.
 - CI and agent tooling are supply chain too: Actions pinned by commit SHA, least-privilege
-  tokens, MCP servers and skill scripts pinned like app dependencies.
+  tokens, branch protection enforced on bot accounts, MCP servers and skill scripts
+  pinned like app dependencies.
+
+## Local dev servers
+
+- A development server listens on loopback only (`127.0.0.1`); a dev-only auth bypass
+  plus a non-loopback bind is an open admin session. Enforce this in each repo's dev
+  script.
 
 ## Browser runtimes
 

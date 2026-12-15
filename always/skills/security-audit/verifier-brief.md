@@ -23,9 +23,10 @@ and encouraged when a library's behaviour is decisive.
 4. Check whether the repo's docs declare the behaviour intended, and whether
    an intended path already lets the same principal cause the same result (the
    candidate then adds nothing: reject it and keep any residual as hardening).
-   A documented decision is not a vulnerability: cite the line. Two documented rulings that
-   disagree, or an undocumented behaviour that moves money or authority, is
-   `needs-decision`.
+   A documented decision, including a `simplified:` marker with its trigger, is
+   not a vulnerability: cite the line; a marker the security profile contradicts
+   is `needs-decision`. Two documented rulings that disagree, or an undocumented
+   behaviour that moves money or authority, is `needs-decision`.
 5. Decide `confirmed`, `needs-check`, `needs-decision`, or `rejected`, per the
    skill's state table. Severity and likelihood match only what the evidence
    shows. `needs-check` names one fact and one check, and is never a parking
