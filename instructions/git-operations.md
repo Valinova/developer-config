@@ -12,6 +12,12 @@ Owns how git, branch, worktree, and commit operations are run on every surface, 
 - **Remote operations: ask and verify first.** Before any push, remote URL/config change, or other remote-writing operation: state exactly what will run, confirm with me unless I directed that push (approval for one *undirected* operation does not roll forward), and verify the target (current branch, remote URL, ahead/behind vs base). Read-only remote ops (fetch, `gh pr view`) need no asking. (why: rationale.md#remote-ops)
 - **CodeRabbit: PR review is primary, one round on the opening push.** A second review needs my yes. Read `~/Development/developer-config/coderabbit/README.md` before proposing one, running the CLI, or handling a rate-limited PR review.
 
+## PR status
+
+Open pull requests ready for review by default so CI and automated reviewers can run. Use a draft only when I explicitly request one, a concrete blocker prevents meaningful review, or we're deliberately sharing unfinished work for early feedback. State the reason for any draft in the handoff.
+
+Pending CI, automated reviews, previews, or my final approval alone never justify a draft. Ready for review grants no permission to merge.
+
 ## The mechanical floor
 
 For Codex, command approval (`~/Development/developer-config/codex/permissions.md`) describes the native automatic
