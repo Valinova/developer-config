@@ -10,6 +10,13 @@
     "pnpm",
     "--config.node-linker=hoisted"
   ],
+  "selfUpdateCommand": [
+    "npm",
+    "install",
+    "-g",
+    "--ignore-scripts",
+    "{installSpec}"
+  ],
   "subagents": {
     "disableBuiltins": true
   }
