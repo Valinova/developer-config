@@ -69,12 +69,6 @@ rationale.md#pipeline-proportionality):
 The light row never replaces a branch's outstanding full review. The full row
 is the fallback when unsure, not a ritual.
 
-**PR status at delivery.** A completed `longrun` opens a ready-for-review
-(non-draft) PR so CI and automated reviewers can run. Draft is reserved for
-an explicit user request or an unresolved critical blocker that makes ready
-status inaccurate; name the exception in the final report. A blocker is not
-completed delivery.
-
 ## Stages
 
 1. Verify branch authority per `git-operations.md` "Direction and approval":
@@ -102,8 +96,9 @@ completed delivery.
    apply the principles §4 "Ship gate". Then push and open a pull request with
    a descriptive summary, verification results, and a dedicated section for
    any `rev.md` "Handling findings" Reported items (borderline calls, deferred
-   §8-bar items, and unstated scale or architecture assumptions), per "PR
-   status at delivery" above.
+   §8-bar items, and unstated scale or architecture assumptions). Follow
+   [PR status](../instructions/git-operations.md#pr-status). A blocked run
+   remains incomplete.
 8. Run `babysit` on the opened pull request.
 
 ## Stop conditions
