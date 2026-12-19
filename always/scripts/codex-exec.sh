@@ -29,7 +29,7 @@ TASK=""
 BRIEF=""
 MODE="background"
 MODEL=""
-EFFORT="high"
+EFFORT="medium"
 SERVICE_TIER="default"
 
 usage() {
@@ -44,7 +44,7 @@ Options:
   --foreground    Block until codex completes. Default is background dispatch.
   --model MODEL   sol | astra (approved IDs in lib/codex_registry.py) or an
                   exact slug, passed verbatim. Omit to use the registry default.
-  --effort LEVEL  Reasoning effort (none|low|medium|high|xhigh|max). Default: high.
+  --effort LEVEL  Reasoning effort (none|low|medium|high|xhigh|max). Default: medium.
   --service-tier TIER
                   Service tier for this run. Default: default.
                   Pass "priority" for the Fast (2x) tier.

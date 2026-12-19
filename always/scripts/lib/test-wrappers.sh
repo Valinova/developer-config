@@ -339,7 +339,7 @@ t="$ID-x1"
 run x1 bash "$XE" "$t" "$BRIEF" --foreground
 assert_eq "$RC" "0" "codex fg rc"
 assert_eq "$(cat "$FAKE_DIR/codex.argv")" "$(printf '%s\n' exec --sandbox workspace-write --dangerously-bypass-hook-trust \
-  -c model=$ASTRA -c model_reasoning_effort=high -c service_tier=default --json "do the thing")" "codex default argv"
+  -c model=$ASTRA -c model_reasoning_effort=medium -c service_tier=default --json "do the thing")" "codex default argv"
 assert_eq "$(reg "$CODEX_REG" "$t")" "\
 ts=TS agent=codex source=claude-code task=$t event=start cwd=$REPO_TOP status=running log_path=/tmp/codex-$t.log
 ts=TS agent=codex source=claude-code task=$t event=session_captured status=running session_id=$CODEX_SID
@@ -382,6 +382,7 @@ for role in sol astra; do
   assert_eq "$(argv_model)" "model=$expected" "codex exec $role"
   run "x1-$role-resume" bash "$XR" "$t" "$BRIEF" --foreground --model "$role"
   assert_eq "$(argv_model)" "model=$expected" "codex resume $role"
+  grep -qx 'model_reasoning_effort=medium' "$FAKE_DIR/codex.argv" || fail "codex resume $role omitted --effort should use medium"
 done
 run x1-oldpin-resume bash "$XR" "$t" "$BRIEF" --foreground --model gpt-5.6-sol
 assert_eq "$(argv_model)" "model=gpt-5.6-sol" "codex resume explicit old pin"
