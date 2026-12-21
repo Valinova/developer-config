@@ -18,12 +18,13 @@ SPEC.loader.exec_module(MODULE)
 from codex_registry import CODEX_MODELS  # noqa: E402  (lib is on sys.path via MODULE)
 
 SOL, ASTRA = CODEX_MODELS["sol"], CODEX_MODELS["astra"]
-CODEX_PERMISSIONS = (
+CODEX_DEFAULTS = (
     'approval_policy = "on-request"\n'
     'approvals_reviewer = "auto_review"\n'
+    'project_doc_max_bytes = 65536\n'
 )
 CODEX_CONFIG = (
-    CODEX_PERMISSIONS
+    CODEX_DEFAULTS
     + f'model = "{ASTRA}"\n'
     + f'[agents]\ndefault_subagent_model = "{ASTRA}"\n'
     + 'default_subagent_reasoning_effort = "high"\n'
@@ -47,7 +48,7 @@ class MergeTests(unittest.TestCase):
 
     def test_equivalent_toml_syntax_is_accepted(self):
         self.assertFalse(self.audit(
-            CODEX_PERMISSIONS + f"model = '{ASTRA}'\n"
+            CODEX_DEFAULTS + f"model = '{ASTRA}'\n"
             + f"agents = {{ default_subagent_model = '{ASTRA}', "
             "default_subagent_reasoning_effort = 'high' }\n"
         ))
@@ -73,7 +74,7 @@ class MergeTests(unittest.TestCase):
             with self.subTest(name):
                 self.assertTrue(self.audit(CODEX_CONFIG.replace(old, new, 1)))
 
-    def test_codex_command_review_cannot_silently_be_disabled(self):
+    def test_codex_review_and_instruction_limit_must_be_explicit(self):
         config = CODEX_CONFIG
         self.assertFalse(self.audit(config))
         for old, new in (
@@ -81,6 +82,8 @@ class MergeTests(unittest.TestCase):
             ('approval_policy = "on-request"', ''),
             ('approvals_reviewer = "auto_review"', 'approvals_reviewer = "user"'),
             ('approvals_reviewer = "auto_review"', ''),
+            ('project_doc_max_bytes = 65536', 'project_doc_max_bytes = 32768'),
+            ('project_doc_max_bytes = 65536', ''),
         ):
             with self.subTest(setting=new or old):
                 self.assertTrue(self.audit(config.replace(old, new)))

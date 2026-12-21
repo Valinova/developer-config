@@ -219,6 +219,8 @@ def audit_merge(harness, root):
              config.get("approval_policy") == "on-request"),
             ('approvals_reviewer = "auto_review"',
              config.get("approvals_reviewer") == "auto_review"),
+            ("project_doc_max_bytes = 65536",
+             config.get("project_doc_max_bytes") == 65536),
             ("model = one of {}".format(approved), config.get("model") in approved),
             ('[agents] default_subagent_model = "{}"'.format(default_model),
              config_value(config, "agents", "default_subagent_model") == default_model),
