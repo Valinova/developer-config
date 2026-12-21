@@ -4,6 +4,9 @@ Read before adding, upgrading or removing a dependency, or changing how code han
 secrets, auth or untrusted input; `principles.md` §2 points here. Core principles, not
 procedure: apply judgment.
 
+For public endpoints, backend exposure, rate limits, canaries or abuse alerts,
+use the [edge security guide](edge-security.md) to map the deployed paths first.
+
 ## Supply chain
 
 - Fewest packages wins: every dependency is code we run and trust, at install, import and
