@@ -30,6 +30,17 @@ procedure: apply judgment.
   tokens, branch protection enforced on bot accounts, MCP servers and skill scripts
   pinned like app dependencies.
 
+## Secret values
+
+- **A secret's value never reaches output.** Tool output is stored in transcripts and sent
+  to the model provider. Never run a command that can print one: a process listing with
+  arguments (`ps aux`, `pgrep -fl`; a process that rewrote its title spills its environment
+  there), an environment dump (`env`, `printenv`, bare `set` or `export`), an env file, or a
+  secrets manager's values. Check that a variable is set, list names only, and pass it by
+  name (`"$VAR"`). For processes, match on arguments with `pgrep -f` (PIDs only) and print
+  `pid,comm`. `always/scripts/secret-output-guard.py` denies the reflex commands; the rule
+  covers every other route.
+
 ## Local dev servers
 
 - A development server listens on loopback only (`127.0.0.1`); a dev-only auth bypass

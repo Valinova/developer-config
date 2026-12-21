@@ -83,7 +83,7 @@ preserve all unrelated configuration.
 
 The hook scripts — `always/scripts/supervised-git-backstop.py` (plus its test,
 `test_supervised_git_backstop.py`), `foreground-dispatch-guard.py`, `issue-bar-guard.py`,
-`test-proof-guard.py` and `bypass-bash-approve.py` — are NOT
+`test-proof-guard.py`, `secret-output-guard.py` and `bypass-bash-approve.py` — are NOT
 linked into `~/.claude/scripts/`: the hooks in `always/settings.json`
 invoke them by absolute repo path, so per-file links would be dead weight.
 `always/scripts/rm` must be linked and `~/.claude/scripts` must precede `/bin` on
@@ -221,7 +221,7 @@ the IDE) links individual rule files (`AGENTS.md` + `rules/*.md` with
 (Antigravity enforces a 24 KB per-file rule cap; `check-wiring.py` checks each
 linked rule's size). Skills are per-skill symlinked under
 `~/.gemini/config/skills/` from `always/skills/` and `claude/skills/` (same as
-Claude/Codex/Pi/Grok). `antigravity/hooks.json` registers the same four
+Claude/Codex/Pi/Grok). `antigravity/hooks.json` registers the same five
 `PreToolUse` guard scripts on `run_command`. `~/.gemini/config/config.json`,
 `~/.gemini/config/mcp_config.json`, and `~/.gemini/antigravity-cli/settings.json`
 stay machine-owned; only the Convex MCP merge in `mcp_config.json` and the
@@ -445,6 +445,7 @@ bash always/scripts/lib/test-wrappers.sh
 python3 always/scripts/test_foreground_dispatch_guard.py
 python3 always/scripts/test_issue_bar_guard.py
 python3 always/scripts/test_test_proof_guard.py
+python3 always/scripts/test_secret_output_guard.py
 bun pi/tests/destructive-guard.test.ts
 bun pi/tests/bash-timeout-guard.test.ts
 bun test claude/mods/diagrams/tests/mermaid.test.ts
