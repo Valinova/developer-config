@@ -3,7 +3,7 @@
 Always loaded by Claude Code, Codex and Grok Build. `model-selection.md` and
 `codex-delegation.md` are read on dispatch.
 
-Fable orchestrators blocked on work that may exceed an hour also read
+Claude Code orchestrators blocked on work that may exceed an hour also read
 `codex-delegation.md` "Prompt-cache heartbeat (Claude Code)".
 
 **A check killed for memory is a memory problem, not a code failure.** If a

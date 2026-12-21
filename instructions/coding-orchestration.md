@@ -60,7 +60,7 @@ When the user is in an interactive Claude Code session (terminal or IDE), Claude
 Codex, or the user selects Codex for an implementation pass.
 
 **How it works:**
-1. Claude Code (Opus under the Fable orchestrator) produces the plan or diff
+1. Claude Code produces the plan or diff
 2. Claude Code writes the review or implement brief
 3. Claude Code calls `~/.claude/scripts/codex-exec.sh` — a standalone shell wrapper that invokes `codex exec --sandbox workspace-write --json` directly, the same wrapper Hermes uses in Path 1 (see `codex-delegation.md`)
 4. Codex CLI executes the task, returns result to Claude Code

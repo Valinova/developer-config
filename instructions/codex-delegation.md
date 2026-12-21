@@ -103,7 +103,7 @@ decides the rung per diff. **Nobody pushes under a live editing lane:** a courie
 
 ## Prompt-cache heartbeat (Claude Code)
 
-Only while the Fable orchestrator is blocked on named work (a native or wrapper
+Only while a Claude Code orchestrator is blocked on named work (a native or wrapper
 run, migration, or live proof) that may exceed an hour with no other turn
 expected; ordinary waits need nothing, because the completion notification is
 the next request. Use `ScheduleWakeup` with `delaySeconds: 3000`, `noop: true`;

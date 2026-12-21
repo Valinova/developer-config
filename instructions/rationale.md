@@ -242,6 +242,15 @@ more out-of-scope changes at higher effort on merge-readiness evaluations.
 Claude models stay capped at `high` because `xhigh` worsened results in
 the user's experience, even on complex implementations.
 
+### opus-over-fable
+
+2026-12-21, user ruling: Opus 5.6 is superior to Fable 5.2, so Opus takes
+Fable's orchestrator and complex-review seats and Fable runs only when the
+user names it. On FrontierCode 2.0 at `xhigh` Opus scored 57.6% to Fable's
+50.2% at about a fifth of the cost per task (Opus 5.6 System Card p.223).
+Anthropic's model-choice docs still place Fable above Opus for the hardest
+long-horizon work; that is not a reason to restore the seat.
+
 ### session-effort
 
 The user changes the interactive effort constantly with `/effort` depending on
@@ -299,7 +308,7 @@ deciding cost. Context degradation is: a model's reasoning quality falls as
 the window fills, regardless of how cheaply that window is billed (lost in
 the middle; NoLiMa; Chroma's context-rot study; Anthropic's context
 engineering guidance — verify citations before quoting). The two axes are
-independent, and with Fable 5.1's cache pricing only the degradation axis
+independent, and with Opus's cache pricing only the degradation axis
 should drive the fresh-window decision. A `claude -p` process pays a fixed
 cold-start floor of roughly 40K tokens (harness prompt + instruction
 imports), which is why it never pays off for minute-scale tasks.
@@ -477,8 +486,8 @@ left alone it wraps ordinary answers in rendered pages nobody asked for.
 ### prompt-cache-heartbeat
 
 The Anthropic prompt cache on Claude Code sessions has a one-hour TTL
-measured from the last request. A cache read costs about a tenth of an
-uncached read, so one cold rebuild of the session prefix costs roughly ten
+measured from the last request. A cache read costs at most a tenth of an
+uncached read, so one cold rebuild of the session prefix costs at least ten
 warm pings — for any wait shorter than about seven hours a heartbeat is
 cheaper than letting the cache lapse (settled 2026-09-03). Fifty minutes, not
 fifty-nine: the wake fires after the delay, then queues and runs, and the TTL

@@ -18,15 +18,14 @@ task's complexity picks the rung; complex work takes the higher side.
 
 | | Claude Code (and `claude -p` from anywhere) | Codex |
 |---|---|---|
-| Orchestrate | Opus or Fable, the user's `/model` pick | Astra |
+| Orchestrate (why: rationale.md#opus-over-fable) | Opus | Astra |
 | Mechanical (retrieval, recon, a tail with an exact spec) | Sonnet @ `medium`–`high` | Sol @ `medium`–`high` |
 | Work (implement, research, docs fold, judged exploration) | Opus, fresh native `Agent` @ `medium`–`high` | Astra @ `medium`–`high` |
 | Browser walk, when delegated per `browser-test` (why: rationale.md#opus-browser-walks) | Opus (Sonnet for a purely scripted walk) @ `medium` | — |
-| Review, contained | Astra @ `high`–`xhigh` | Opus @ `high`, `claude -p` |
-| Review, complex or cross-cutting | Astra @ `high`–`xhigh` | Fable @ `high` with nested Opus discovery |
+| Review | Astra @ `high`–`xhigh` | Opus @ `high`, `claude -p`; nested Opus discovery when complex or cross-cutting |
 
 - **Use the latest available model in the chosen family.** Pass the harness's
-  family alias where supported (Claude CLI `fable`, `opus`, `sonnet`; Codex
+  family alias where supported (Claude CLI `opus`, `sonnet`; Codex
   wrappers `astra`, `sol`, with IDs owned by `CODEX_MODELS` in
   `always/scripts/lib/codex_registry.py`). When a dispatch requires an exact
   ID, resolve it from the harness's live schema or the catalog for the
@@ -79,14 +78,15 @@ non-interactive runs, the same block goes at the top of the final report.
 ## Family tendencies — a lens, not a checklist
 
 Opus can under-prove: assert inferences as fact, call a partial check a full
-read, check a plan against its own requirements (Opus 5.5 System Card p.36).
+read; it can also stop early or override a soft limit the user set (Opus 5.6
+System Card pp.42, 138).
 Astra can over-build: files, types, tests, research the brief did not ask for.
 Sol can reshape what it was told to keep: trim rationale, rename names and test
 titles, add unasked assertions. As author, say in the summary how you
-compensated (Opus: claims verified vs inferred; Astra, Sol: what went beyond
-the brief and why). As reviewer, apply the author's tendency as the lens
-(Opus: which claims lack proof; Astra: what to delete; Sol: prose, names, tests
-against the brief), then read the whole diff. A lens never asks for code to
+compensated (Opus: claims verified vs inferred, anything left undone; Astra,
+Sol: what went beyond the brief and why). As reviewer, apply the author's
+tendency as the lens (Opus: which claims lack proof, which limits it crossed;
+Astra: what to delete; Sol: prose, names, tests against the brief), then read the whole diff. A lens never asks for code to
 add. A reviewer's findings carry its own tendency (Astra: guards and tests), so
 they are admitted as `rev.md` "Handling findings" says, not as reported
 (why: rationale.md#adversarial-bloat).
@@ -95,7 +95,7 @@ they are admitted as `rev.md` "Handling findings" says, not as reported
 
 When independent review is warranted, start with one reviewer; add lenses
 only for separable questions. A broad repo alone does not justify fan-out. An
-Opus contained or Fable complex reviewer may nest Opus discovery subagents
+Opus reviewer may nest Opus discovery subagents
 unless the brief forbids it; the reviewer keeps the judgment, and discovery
 subagents are not extra lenses. Otherwise spawn only the subagents the
 situation needs, never a fleet. Soft ceiling: **eight at a time**; beyond

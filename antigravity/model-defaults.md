@@ -18,7 +18,7 @@ explicit user or per-dispatch model/reasoning choice always wins.
 
 - **Session default:** Gemini 4 Neon @ `medium`–`high`
   (`gemini-4-neon-medium` / `gemini-4-neon-high`) unless overridden by the user.
-- **Role parity:** Gemini 4 Neon can fill the Opus 5.5 seat (orchestration,
+- **Role parity:** Gemini 4 Neon can fill the Opus seat (orchestration,
   planning, implementation, or cross-family review) on demand.
 
 ## Native subagents
@@ -35,13 +35,13 @@ Follow the "Never the author's family" rule in `instructions/model-selection.md`
   `instructions/codex-delegation.md`).
 - **Claude:** `claude -p` (follow `instructions/codex-delegation.md` "Raw
   `claude -p` process lifecycle").
-- If the session model was manually overridden to Claude Opus 5.5, cross-family
+- If the session model was manually overridden to a Claude model, cross-family
   review routes to Codex or Gemini 4 Neon — never Claude.
 
 ## Antigravity as a leaf (`agy -p`)
 
 From Claude Code or Codex, invoke Gemini 4 Neon on demand as a cross-family
-reviewer (filling the Opus 5.5 seat when requested):
+reviewer (filling the Opus seat when requested):
 
 - Contained review: `agy --model gemini-4-neon-medium ... -p "<prompt>"`
 - Complex or cross-cutting review: `agy --model gemini-4-neon-high ... -p "<prompt>"`
