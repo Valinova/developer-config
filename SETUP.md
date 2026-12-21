@@ -247,6 +247,12 @@ choices when applying shared settings. The repo owns Claude's `permissions`
 and `hooks` and Pi's `packages`. A plain-copy `~/.claude/settings.json` is
 audited on those two Claude blocks.
 
+Orca installs its status hooks (commands under `~/.orca/agent-hooks`) into
+the symlinked `always/settings.json`, `codex/hooks.json` and
+`antigravity/hooks.json`. They run locally; the clean filter strips them
+before staging, so they never reach a commit. Machines without Orca need
+nothing.
+
 Configure the clean filter in each clone before staging settings. This also
 updates older clones whose filter command lacked `%f` and clears either
 file's old skip-worktree flag.

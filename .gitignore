@@ -7,6 +7,8 @@ __pycache__/
 *.log
 HANDOFF-*.md
 /local/
+# Backups Orca writes when it installs its status hooks
+*.json.bak
 
 # Engine-generated types and tsconfig beside each Claude Code mod
 claude/mods/*/.claude-plugin/types/

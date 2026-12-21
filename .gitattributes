@@ -1,2 +1,4 @@
 always/settings.json filter=claude-local-settings
 pi/settings.json filter=claude-local-settings
+codex/hooks.json filter=claude-local-settings
+antigravity/hooks.json filter=claude-local-settings
