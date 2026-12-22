@@ -345,6 +345,12 @@ target `pi/skills/<name>/SKILL.md`. The command surfaces inject the YAML
 frontmatter along with the body; that cosmetic preamble is preferable to a
 second maintained prompt.
 
+AWS's skills are never installed, because their descriptions would load in every
+session. For AWS work, find one with the `aws-mcp` server's `search_documentation`
+(topic `agent_skills`) and load it with `retrieve_skill`; without that server, use
+`aws agent-toolkit search-skills` and `get-skill-file`. If an AWS CLI setup installs
+them again, remove them with `aws agent-toolkit remove-skill`.
+
 Skills can activate from a `description` match as well as explicit invocation;
 how to write one is `instructions/agent-guidance.md` "Skill descriptions".
 
@@ -490,6 +496,12 @@ through `hermes/model-defaults.md` before dispatch.
 under `/mnt/c` — symlinks are unreliable on the Windows mount and git won't
 preserve them. No Hermes install needed; `~/.hermes/state/` is covered by the
 Verification item above.
+
+### Memory kills
+
+- **Linux and WSL:** `journalctl -u earlyoom -n 5` and `free -h`.
+- **Mac:** `memory_pressure -Q`, and `ls -t /Library/Logs/DiagnosticReports` for a
+  `JetsamEvent-*.ips` stamped when the check died.
 
 ## Judgment-required extras
 

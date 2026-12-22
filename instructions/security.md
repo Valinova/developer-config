@@ -44,6 +44,18 @@ use the [edge security guide](edge-security.md) to map the deployed paths first.
   package allowlist; the rule covers every other route. Extending the allowlist is the
   user's decision. A denial goes to the user, never around the guard.
 
+## Third-party skills
+
+Before recommending that the user install one:
+
+- Prefer the vendor's own docs, or a server that hands out the skill on demand; an
+  installed skill's description loads in every session.
+- Read every file, scripts included. Look for commands it runs, content it fetches,
+  secrets it handles, and deploys or production writes. A scanner rating is a prompt to
+  read, not a verdict.
+- Refuse one that contradicts repo rules or brings its own version of something the repo
+  owns. If only a few lines are worth having, write those into the owning doc instead.
+
 ## Secret values
 
 - **A secret's value never reaches output.** Tool output is stored in transcripts and sent

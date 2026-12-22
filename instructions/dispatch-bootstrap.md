@@ -8,8 +8,8 @@ Claude Code orchestrators blocked on work that may exceed an hour also read
 
 **A check killed for memory is a memory problem, not a code failure.** If a
 gate, typecheck, lint, or test dies with `Killed`, exit 137 or 143, or stops
-with no output, run `journalctl -u earlyoom -n 5` and `free -h`. If earlyoom
-killed it, say so plainly: the result says nothing about the code, so don't
+with no output, confirm the cause with
+`~/Development/developer-config/SETUP.md` "Memory kills". If memory killed it, say so plainly: the result says nothing about the code, so don't
 change code. Wait until other sessions' heavy work settles, then retry once,
 never in a loop.
 
