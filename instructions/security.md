@@ -33,6 +33,17 @@ use the [edge security guide](edge-security.md) to map the deployed paths first.
   tokens, branch protection enforced on bot accounts, MCP servers and skill scripts
   pinned like app dependencies.
 
+## Remote code
+
+- **An agent never runs code it just fetched, and never installs a skill or plugin.** A
+  skill is instructions the agent obeys with the user's permissions; marketplace rank,
+  install counts and "safe" badges are forgeable. The user installs one, from the author's
+  own repository, after reading what it runs. This covers a download run in any number of
+  steps, a one-off registry package, and a skill found by searching for one.
+- `always/scripts/remote-code-guard.py` denies the usual one-command routes and owns the
+  package allowlist; the rule covers every other route. Extending the allowlist is the
+  user's decision. A denial goes to the user, never around the guard.
+
 ## Secret values
 
 - **A secret's value never reaches output.** Tool output is stored in transcripts and sent
