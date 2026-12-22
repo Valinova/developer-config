@@ -1,13 +1,11 @@
 ---
 name: convex-mcp
-description: Harness-neutral Convex MCP policy — official Convex MCP server, status first, never enable production deployments, machine-local MCP config. Use when talking to a Convex deployment via MCP. Code, schema, and migrate guidance is Convex's project skills (convex, convex-expert, convex-migrate, …) and convex/_generated/ai/guidelines.md — not this skill.
+description: Harness-neutral Convex MCP policy and deployment diagnostics — official Convex MCP server, status first, never enable production deployments, machine-local MCP config, and how to read insights, logs, cost and bundle size. Use when talking to a Convex deployment via MCP or diagnosing its health, spend or push size. Code, schema, and migration guidance is the project's node_modules/convex/docs and its own AGENTS.md — not this skill.
 ---
 
 # Convex MCP
 
-Convex's installer owns `name: convex` in project `.agents/skills/` (rewritten
-on `npx convex ai-files install`). Do not reclaim that name. This skill is
-shared MCP policy across every harness (Claude Code, Codex, Pi, Grok Build,
+Shared Convex policy across every harness (Claude Code, Codex, Pi, Grok Build,
 Antigravity).
 
 ## Wiring
@@ -28,8 +26,22 @@ tools need. Then: `tables` (schemas), `data` (paginated rows), `functionSpec`
 (sandboxed ad-hoc read-only JS query), `envList`/`envGet`/`envSet`/`envRemove`,
 `logs`, `insights`. The server connects to the **dev** deployment.
 
+## Diagnosing a deployment
+
+- **Health:** `insights` covers the last 72 hours of read-limit and write-conflict
+  events, on cloud dev and prod deployments only. Every finding cites a real event
+  and the line of code that causes it; no events, no findings.
+- **Logs:** `logs` takes an entry count, with no function, status or time filter.
+  Fetch a bounded recent window and filter it locally.
+- **Cost:** rank functions by data read per call × call volume, never either alone.
+- **Bundle size:** measure with `@convex-dev/bundle-analyzer` before and after each
+  fix. Never push to a shared dev deployment just to check a size.
+
 ## Code guidance lives elsewhere
 
-On a Convex project, follow the installed `convex-*` skills and
-`convex/_generated/ai/guidelines.md`. If those look stale, recommend
-`npx convex ai-files install` — do not fork them here.
+Read `node_modules/convex/docs/what-to-use-when.md`, then the relevant guide beside
+it: they match the installed version. Convex's agent skills are not installed: they
+duplicate those docs and contradict repo rules on auth guards, deploys and
+production access. A Convex repo sets `aiFiles.skills.agents` to `[]` in
+`convex.json`, so `npx convex ai-files install` skips them and still maintains the
+`AGENTS.md` docs pointer.

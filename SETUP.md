@@ -207,10 +207,8 @@ Convex deployment access rides the official Convex MCP server
 (`command: "npx"`, `args: ["-y", "convex@latest", "mcp", "start"]`), merged into
 machine-local `~/.pi/agent/mcp.json` (and `~/.grok/config.toml`,
 `~/.gemini/config/mcp_config.json`) under `mcpServers.convex`;
-`always/skills/convex-mcp` owns shared MCP policy (status first, never
-production deployments) across every harness. Code guidance is Convex's project
-skills and `convex/_generated/ai/guidelines.md` — the installer owns
-`name: convex`. `~/.pi/agent/mcp.json` is never repo-owned: MCP entries carry
+`always/skills/convex-mcp` owns shared Convex policy (MCP use, diagnostics, and
+where code guidance lives) across every harness. `~/.pi/agent/mcp.json` is never repo-owned: MCP entries carry
 absolute paths in raw argv that no shell expands, so a checked-in copy cannot
 be portable across machines. Only the Convex entry is checked by this contract;
 unrelated MCP entries remain machine-owned. Optional `~/.pi/agent/models.json`
