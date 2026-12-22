@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Scan tracked text contents, paths, and symlink targets for generic private data.
+# Scan staged text contents, paths, and symlink targets for generic private data.
+# The index is what a commit records: machine-local lines the clean filter strips
+# are not in it, and a new edit is scanned once staged.
 # Print path:line only; exit 1 on matches, exit 2 on scan errors.
 # Only this script is excluded from the content scan.
 
@@ -34,15 +36,14 @@ scan() {
 # Validate even if there are no tracked files; never print grep's pattern errors.
 scan "$self" /dev/null
 paths="$(mktemp)" || fail 'cannot create tracked-path list'
-trap 'rm -f "$paths"' EXIT
+blob="$(mktemp)" || fail 'cannot create staged-content file'
+trap 'rm -f "$paths" "$blob"' EXIT
 git ls-files -z > "$paths" || fail 'cannot list tracked paths'
 while IFS= read -r -d '' path; do
   scan "$path" <<< "$path"
-  if [[ -L "$path" ]]; then
-    target="$(readlink "$path")" || fail 'cannot read symlink target'
-    scan "$path" <<< "$target"
-  fi
   [[ "$path" == "$self" ]] && continue
-  scan "$path" "$path"
+  # A symlink's staged content is its target.
+  git show ":$path" > "$blob" || fail 'cannot read staged content'
+  scan "$path" "$blob"
 done < "$paths"
 exit "$hits"
