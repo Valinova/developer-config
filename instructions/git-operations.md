@@ -14,7 +14,7 @@ Owns how git, branch, worktree, and commit operations are run on every surface, 
 
 ## PR status
 
-Open pull requests ready for review by default so CI and automated reviewers can run. Use a draft only when I explicitly request one, a concrete blocker prevents meaningful review, or we're deliberately sharing unfinished work for early feedback. State the reason for any draft in the handoff.
+Open pull requests ready for review by default so CI and automated reviewers can run. This applies to delivery skills too. Use a draft only when I explicitly request one, a concrete blocker prevents meaningful review, or we're deliberately sharing unfinished work for early feedback. State the reason for any draft in the handoff.
 
 Pending CI, automated reviews, previews, or my final approval alone never justify a draft. Ready for review grants no permission to merge.
 

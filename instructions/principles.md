@@ -77,6 +77,8 @@ A failure is visible and recorded. Whether it stops the user or lets them procee
 
 `~/Development/developer-config/instructions/git-operations.md` owns git, branch, worktree, and commit operations (permissions, backstop hook, commit hygiene, rebase policy); `~/Development/developer-config/instructions/durable-worktrees.md` owns worktree layout. Read `git-operations.md` before any git write or edit-capable dispatch; read `durable-worktrees.md` before creating or repurposing a durable worktree. The invariant: **explicit direction IS the approval; anything unrecoverable requires my approval.**
 
+**Pull requests open ready for review, never as a draft by default** (`git-operations.md` "PR status").
+
 ## 8. High-value bias (80/20)
 
 - If 20% of the effort captures 80% of the value, that is the default scope; go further only when the foundation needs it (entropy at scale, owner consolidation, regression safety on critical paths).
