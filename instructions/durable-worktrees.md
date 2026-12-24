@@ -14,9 +14,9 @@ No absolute paths in this rule: it has to hold on macOS, WSL, and native Windows
 git -C "$repo" worktree add "$(dirname "$repo")/$(basename "$repo")-wt1" <branch>
 ```
 
-## A small fixed pool, repurposed
+## Reused, not recreated
 
-Keep **one or two** slots per repo and reuse them. Do not create a worktree per task and delete it after.
+Reuse a repo's existing slots. Do not create a worktree per task and delete it after.
 
 The directory name and the branch are independent. After obtaining authorization, derive the remote and base ref from the repo or PR before repurposing:
 
@@ -29,7 +29,6 @@ git checkout -B <authorized-branch> <verified-base-ref>
 - **Never task-name a slot.** The branch carries the task; the directory carries only the slot number.
 - The slot must be **clean** before repurposing — that's the only cleanup this scheme asks for. A branch can't be checked out in two worktrees at once.
 - Don't rename a slot per task (`git worktree move`); it invalidates a running session's cwd.
-- Growing the pool past two is a decision to raise with me, not a default.
 
 ## Project-specific setup
 
