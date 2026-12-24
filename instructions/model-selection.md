@@ -8,8 +8,8 @@ next unit derives its own. Hard model-specific constraints below still apply.
 ## Harness seats
 
 The roster and the shared policy (effort, reviewer selection) are canonical
-here. `codex-delegation.md` owns briefs, native Codex mechanics, and shared CLI
-lifecycle; other harness mechanics — IDs, provider routing, sandbox limits —
+here. `codex-delegation.md` owns briefs, lane choice, native Codex mechanics,
+and shared CLI lifecycle; other harness mechanics — IDs, provider routing, sandbox limits —
 live in `antigravity/`, `grok/`, `pi/`, and `hermes/model-defaults.md`. Hermes paths and auth
 doctrine live in `coding-orchestration.md`.
 
@@ -31,22 +31,10 @@ seat's default rung.
 - **Opus drops to `low`** for small, contained work that still needs some
   judgment, sized by the cost of being wrong, not the diff: auth, money, and
   migrations never qualify.
-- **Use the latest available model in the chosen family.** Pass the harness's
-  family alias where supported (Claude CLI `opus`, `sonnet`; Codex
-  wrappers `astra`, with IDs owned by `CODEX_MODELS` in
-  `always/scripts/lib/codex_registry.py`). When a dispatch requires an exact
-  ID, resolve it from the harness's live schema or the catalog for the
-  selected provider. For Codex CLI, compare the approved IDs against
-  `~/.codex/models_cache.json`. A catalog is only as new as its CLI:
-  before the first cross-family dispatch of a session, compare the dispatched
-  CLI's version with the published latest (`codex --version` vs
-  `npm view @openai/codex version`; `claude --version` vs
-  `npm view @anthropic-ai/claude-code version`). If it is behind, say so in
-  the preamble with both versions and proceed on the installed one; never
-  update it yourself. Any pinned slug you read or touch
-  (script defaults, configs, tests) that is older than the catalog's gets
-  bumped in the same change. Honor a valid version the user explicitly names
-  for the dispatch.
+- **Use the latest available model in the chosen family,** by family alias
+  where supported (`opus`, `sonnet`, `astra`); honor a valid version the user
+  names for the dispatch. Exact IDs and the CLI version check:
+  `codex-delegation.md` "Model IDs and CLI versions".
 - **Never the author's family.** The review row follows who wrote the work,
   after an implementer override the actual author. No third family unless
   the user names one.
@@ -101,22 +89,3 @@ unless the brief forbids it; the reviewer keeps the judgment, and discovery
 subagents are not extra lenses. Otherwise spawn only the subagents the
 situation needs, never a fleet. Soft ceiling: **eight at a time**; beyond
 eight requires genuine value and a user check-in first.
-
-## Fresh window or inherited context
-
-Only context degradation drives this decision, never cache cost
-(why: rationale.md#context-degradation). From Claude Code the same-family lane
-is the native `Agent` (why: rationale.md#native-agent-lane). The orchestrator
-decides lane and rung per task and states them and why in the preamble (or the
-report, when non-interactive).
-
-- **Fork** (`subagent_type: "fork"`) inherits the session window and rung:
-  right when the session context *is* the input (a review lens over what was
-  just discussed, a retrieval pass the orchestrator will read).
-- **Fresh `Agent`** starts from zero plus the brief and takes `model` and
-  `effort`: the default for any bounded pass, implementation above all.
-- **`claude-exec.sh`**: callers outside Claude Code, and from Claude Code only
-  a run that must outlive the session; its cold start never pays off for
-  minute-scale tasks. Codex family: the wrappers or `spawn_agent(reasoning_effort=…)`.
-- **Tiebreaker:** the larger the orchestrator's window, the more every bounded
-  task belongs in a fresh agent; it keeps its window for review.

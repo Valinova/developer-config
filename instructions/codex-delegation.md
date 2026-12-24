@@ -4,7 +4,8 @@ Guidance for native Codex subagents and CLI delegation (`codex exec`,
 `claude -p`, and `pi -p`) from Codex, Hermes, Claude Code, etc.
 
 `model-selection.md` owns "Harness seats" and "Subagent fan-out". This file owns
-briefs, native Codex mechanics, and shared CLI lifecycle, not model policy.
+briefs, lane choice, native Codex mechanics, and shared CLI lifecycle, not
+model policy.
 Incident history behind the rules: `rationale.md` (not loaded).
 
 ## Hard rules
@@ -24,6 +25,40 @@ Incident history behind the rules: `rationale.md` (not loaded).
   mechanics; see SETUP.md.
 - When a workflow calls for a cross-family Claude pass, use `claude -p` —
   never substitute another Codex subagent.
+
+## Fresh window or inherited context
+
+Only context degradation drives this decision, never cache cost
+(why: rationale.md#context-degradation). From Claude Code the same-family lane
+is the native `Agent` (why: rationale.md#native-agent-lane). The orchestrator
+decides lane and rung per task and states them and why in the preamble (or the
+report, when non-interactive).
+
+- **Fork** (`subagent_type: "fork"`) inherits the session window and rung:
+  right when the session context *is* the input (a review lens over what was
+  just discussed, a retrieval pass the orchestrator will read).
+- **Fresh `Agent`** starts from zero plus the brief and takes `model` and
+  `effort`: the default for any bounded pass, implementation above all.
+- **`claude-exec.sh`**: callers outside Claude Code, and from Claude Code only
+  a run that must outlive the session; its cold start never pays off for
+  minute-scale tasks. Codex family: the wrappers or `spawn_agent(reasoning_effort=…)`.
+- **Tiebreaker:** the larger the orchestrator's window, the more every bounded
+  task belongs in a fresh agent; it keeps its window for review.
+
+## Model IDs and CLI versions
+
+- **Exact IDs.** When a dispatch requires one, resolve it from the harness's
+  live schema or the catalog for the selected provider. The Codex wrappers'
+  IDs are owned by `CODEX_MODELS` in `always/scripts/lib/codex_registry.py`;
+  compare them against `~/.codex/models_cache.json`. Any pinned slug you read
+  or touch (script defaults, configs, tests) that is older than the catalog's
+  gets bumped in the same change.
+- **A catalog is only as new as its CLI.** Before the first cross-family
+  dispatch of a session, compare the dispatched CLI's version with the
+  published latest (`codex --version` vs `npm view @openai/codex version`;
+  `claude --version` vs `npm view @anthropic-ai/claude-code version`). If it
+  is behind, say so in the preamble with both versions and proceed on the
+  installed one; never update it yourself.
 
 ## Required brief sections
 
@@ -181,7 +216,7 @@ A user-named override lane (`model-selection.md` "Harness seats"). Delegated `pi
 
 ## Claude delegation (`claude -p`)
 
-The lane for reaching a Claude seat from outside Claude Code (Codex, Pi, Hermes). From a Claude Code orchestrator the same-family lane is the native `Agent`, which takes `model` and `effort`; `claude-exec.sh` is used there only for a run that must outlive the session (`model-selection.md` "Fresh window or inherited context"). Deliberately simpler than the Codex wrappers (why: rationale.md#claude-exec-simplicity).
+The lane for reaching a Claude seat from outside Claude Code (Codex, Pi, Hermes). From a Claude Code orchestrator the same-family lane is the native `Agent`, which takes `model` and `effort`; `claude-exec.sh` is used there only for a run that must outlive the session ("Fresh window or inherited context"). Deliberately simpler than the Codex wrappers (why: rationale.md#claude-exec-simplicity).
 
 Raw calls pass `claude -p --model <alias> --effort <level>`, choosing both
 from `model-selection.md` "Harness seats". Pass a full model ID when the user

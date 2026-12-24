@@ -27,7 +27,7 @@ For each bounded pass:
 1. Snapshot worktree provenance.
 2. Delegate to the harness's implement lane at the phase's rung
    (`model-selection.md` "Harness seats"; the lane that can carry that rung per
-   "Fresh window or inherited context").
+   `codex-delegation.md` "Fresh window or inherited context").
 3. Review the exact implementer diff for correctness, plan compliance, and the
    user-supplied North Star; check test changes against `testing.md`.
 4. Apply the principles §2–§3 simplicity gate to the diff: remove anything
