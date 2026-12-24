@@ -330,8 +330,8 @@ pass "exit before any event: failed close from worker and wrapper (4)"
 XE="$SCRIPTS/codex-exec.sh"
 XR="$SCRIPTS/codex-resume.sh"
 # Expected IDs come from the mapping itself, never from the resolver under test.
-read -r SOL ASTRA < <(python3 -c 'import sys; sys.path.insert(0, sys.argv[1])
-from codex_registry import CODEX_MODELS as M; print(M["sol"], M["astra"])' "$LIB_DIR")
+read -r ASTRA < <(python3 -c 'import sys; sys.path.insert(0, sys.argv[1])
+from codex_registry import CODEX_MODELS as M; print(M["astra"])' "$LIB_DIR")
 argv_model() { grep '^model=' "$FAKE_DIR/codex.argv"; }
 echo "test: codex-exec.sh / codex-resume.sh"
 
@@ -375,21 +375,17 @@ pass "--model/--effort/--service-tier reach codex; resume lines and post-run"
 
 # A selected role resolves through CODEX_MODELS on exec and resume; an exact
 # slug, a deliberate old pin included, still passes verbatim (m1 row above).
-for role in sol astra; do
-  expected=$ASTRA
-  [[ "$role" == sol ]] && expected=$SOL
-  run "x1-$role" bash "$XE" "$ID-xrole-$role" "$BRIEF" --foreground --model "$role"
-  assert_eq "$(argv_model)" "model=$expected" "codex exec $role"
-  run "x1-$role-resume" bash "$XR" "$t" "$BRIEF" --foreground --model "$role"
-  assert_eq "$(argv_model)" "model=$expected" "codex resume $role"
-  grep -qx 'model_reasoning_effort=medium' "$FAKE_DIR/codex.argv" || fail "codex resume $role omitted --effort should use medium"
-done
+run x1-astra bash "$XE" "$ID-xrole-astra" "$BRIEF" --foreground --model astra
+assert_eq "$(argv_model)" "model=$ASTRA" "codex exec astra"
+run x1-astra-resume bash "$XR" "$t" "$BRIEF" --foreground --model astra
+assert_eq "$(argv_model)" "model=$ASTRA" "codex resume astra"
+grep -qx 'model_reasoning_effort=medium' "$FAKE_DIR/codex.argv" || fail "codex resume omitted --effort should use medium"
 run x1-oldpin-resume bash "$XR" "$t" "$BRIEF" --foreground --model gpt-5.6-sol
 assert_eq "$(argv_model)" "model=gpt-5.6-sol" "codex resume explicit old pin"
 pass "roles resolve on exec and resume; explicit slugs pass verbatim"
 
-# A role whose mapping is lost, blank or names the other family must stop the
-# wrapper before codex runs, for both roles, never reach codex as a literal.
+# A role whose mapping is lost, blank or names another family must stop the
+# wrapper before codex runs, never reach codex as a literal.
 bad_lib() {  # bad_lib <name> <CODEX_MODELS literal>
   mkdir -p "$T/badlib-$1"
   sed "s/^CODEX_MODELS = .*/CODEX_MODELS = $2/" "$LIB_DIR/codex_registry.py" > "$T/badlib-$1/codex_registry.py"
@@ -402,13 +398,11 @@ no_dispatch() {  # no_dispatch <label> <lib> <wrapper> <task> <role|"" for defau
   assert_has "$ERR" "CODEX_MODELS['${5:-astra}']" "$1 names the role"
 }
 EMPTY=$(bad_lib empty "{}")
-NOASTRA=$(bad_lib noastra "{'sol': '$SOL'}")
-BLANK=$(bad_lib blank "{'sol': '', 'astra': '$ASTRA'}")
-WRONGFAM=$(bad_lib wrongfam "{'sol': '$SOL', 'astra': '$SOL'}")
+BLANK=$(bad_lib blank "{'astra': ''}")
+WRONGFAM=$(bad_lib wrongfam "{'astra': 'gpt-6.2-sol'}")
 no_dispatch x-map-empty-default "$EMPTY" "$XE" "$ID-xnomap" ""
 no_dispatch x-map-empty-astra "$EMPTY" "$XE" "$ID-xnomap" astra
-no_dispatch x-map-noastra "$NOASTRA" "$XR" "$t" astra
-no_dispatch x-map-blank-sol "$BLANK" "$XR" "$t" sol
+no_dispatch x-map-blank "$BLANK" "$XR" "$t" astra
 no_dispatch x-map-wrongfam "$WRONGFAM" "$XE" "$ID-xnomap" astra
 pass "empty, missing, blank or wrong-family mappings fail before dispatch"
 

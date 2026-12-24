@@ -211,7 +211,6 @@ def audit_merge(harness, root):
     if harness == "Codex":
         # Native projections of codex_registry.CODEX_MODELS: Codex cannot read
         # the role names, so these hold exact IDs, re-merged on every upgrade.
-        # The primary's role is the user's pick; only its version is checked.
         approved = sorted(resolve_model(family) for family in CODEX_FAMILIES)
         default_model = resolve_model()
         checks = [

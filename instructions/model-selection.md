@@ -13,20 +13,27 @@ lifecycle; other harness mechanics — IDs, provider routing, sandbox limits —
 live in `antigravity/`, `grok/`, `pi/`, and `hermes/model-defaults.md`. Hermes paths and auth
 doctrine live in `coding-orchestration.md`.
 
-Every session starts in one of two families, by harness. Inside a range, the
-task's complexity picks the rung; complex work takes the higher side.
+Every session starts in one of two families, by harness. The table gives each
+seat's default rung.
 
 | | Claude Code (and `claude -p` from anywhere) | Codex |
 |---|---|---|
 | Orchestrate (why: rationale.md#opus-over-fable) | Opus | Astra |
-| Mechanical (retrieval, recon, a tail with an exact spec) | Sonnet @ `medium`–`high` | Sol @ `medium`–`high` |
-| Work (implement, research, docs fold, judged exploration) | Opus, fresh native `Agent` @ `medium`–`high` | Astra @ `medium`–`high` |
+| Mechanical (retrieval, recon, a tail with an exact spec) | Sonnet @ `medium`; `high` when less rote | Astra @ `medium` |
+| Work (implement, research, docs fold, judged exploration) | Opus, fresh native `Agent` @ `medium` | Astra @ `high` |
 | Browser walk, when delegated per `browser-test` (why: rationale.md#opus-browser-walks) | Opus (Sonnet for a purely scripted walk) @ `medium` | — |
-| Review | Astra @ `high`–`xhigh` | Opus @ `high`, `claude -p`; nested Opus discovery when complex or cross-cutting |
+| Review | Astra @ `high` | Opus @ `medium`, `claude -p`; nested Opus discovery when complex or cross-cutting |
 
+- **Complex, cross-cutting work or review goes up one rung:** Opus to `high`,
+  Astra to `xhigh`. Those are the ceilings; never `max` or `ultra` (Astra's
+  delegate-for-you rung: delegation is the orchestrator's job). The wrappers
+  pass `--effort` through verbatim, so doctrine closes them, not tooling.
+- **Opus drops to `low`** for small, contained work that still needs some
+  judgment, sized by the cost of being wrong, not the diff: auth, money, and
+  migrations never qualify.
 - **Use the latest available model in the chosen family.** Pass the harness's
   family alias where supported (Claude CLI `opus`, `sonnet`; Codex
-  wrappers `astra`, `sol`, with IDs owned by `CODEX_MODELS` in
+  wrappers `astra`, with IDs owned by `CODEX_MODELS` in
   `always/scripts/lib/codex_registry.py`). When a dispatch requires an exact
   ID, resolve it from the harness's live schema or the catalog for the
   selected provider. For Codex CLI, compare the approved IDs against
@@ -45,10 +52,6 @@ task's complexity picks the rung; complex work takes the higher side.
   the user names one.
 - **Unavailable seat:** if the seat is unavailable under the harness's access
   rules, stop and say so; the user decides the substitute.
-- **Ceilings:** `high` for Claude models, `xhigh` for Codex models; never
-  `max` or `ultra` (Astra's delegate-for-you rung: delegation is the
-  orchestrator's job). The wrappers pass `--effort` through verbatim, so
-  doctrine closes them, not tooling.
 - **Pass the rung on every fresh dispatch.** Every lane takes it as a parameter
   (`Agent` `effort`, the wrappers' `--effort`); this table is the explicit
   instruction the `Agent` tool's `effort` parameter requires. The session's
@@ -81,13 +84,11 @@ Opus can under-prove: assert inferences as fact, call a partial check a full
 read; it can also stop early or override a soft limit the user set (Opus 5.6
 System Card pp.42, 138).
 Astra can over-build: files, types, tests, research the brief did not ask for.
-Sol can reshape what it was told to keep: trim rationale, rename names and test
-titles, add unasked assertions. As author, say in the summary how you
-compensated (Opus: claims verified vs inferred, anything left undone; Astra,
-Sol: what went beyond the brief and why). As reviewer, apply the author's
-tendency as the lens (Opus: which claims lack proof, which limits it crossed;
-Astra: what to delete; Sol: prose, names, tests against the brief), then read the whole diff. A lens never asks for code to
-add. A reviewer's findings carry its own tendency (Astra: guards and tests), so
+As author, say in the summary how you compensated (Opus: claims verified vs
+inferred, anything left undone; Astra: what went beyond the brief and why). As
+reviewer, apply the author's tendency as the lens (Opus: which claims lack
+proof, which limits it crossed; Astra: what to delete), then read the whole
+diff. A lens never asks for code to add. A reviewer's findings carry its own tendency (Astra: guards and tests), so
 they are admitted as `rev.md` "Handling findings" says, not as reported
 (why: rationale.md#adversarial-bloat).
 

@@ -58,7 +58,7 @@ Arguments:
 
 Options:
   --foreground              Block until codex completes.
-  --model MODEL             sol | astra (approved IDs in lib/codex_registry.py) or an
+  --model MODEL             astra (approved ID in lib/codex_registry.py) or an
                             exact slug, passed verbatim. Omit to use the registry default.
   --effort LEVEL            Reasoning effort (none|low|medium|high|xhigh|max). Default: medium.
   --service-tier TIER       Service tier for this resumed run. Default: default.

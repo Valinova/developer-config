@@ -138,10 +138,10 @@ no second wrapper set; it invokes the same scripts (Hermes
 through its dispatch guard, `coding-orchestration.md` "Path 1").
 
 ```bash
-~/.claude/scripts/codex-exec.sh <task-name> /tmp/codex-<task-name>-brief.md [--model sol|astra|SLUG] [--effort LEVEL] [--service-tier TIER]  # dispatch (background default; --foreground for <~2min tasks)
+~/.claude/scripts/codex-exec.sh <task-name> /tmp/codex-<task-name>-brief.md [--model astra|SLUG] [--effort LEVEL] [--service-tier TIER]  # dispatch (background default; --foreground for <~2min tasks)
 ~/.claude/scripts/codex-wait.sh <task-name> [timeout-seconds]                 # block until the task closes
 ~/.claude/scripts/codex-status.sh <task-name>                                 # read-only triage verdict: RUNNING / CLOSED / FAILED / STALE / UNKNOWN
-~/.claude/scripts/codex-resume.sh <task-name> /tmp/codex-<task-name>-followup.md [--model sol|astra|SLUG] [--effort LEVEL] [--service-tier TIER]  # follow-up with context loaded
+~/.claude/scripts/codex-resume.sh <task-name> /tmp/codex-<task-name>-followup.md [--model astra|SLUG] [--effort LEVEL] [--service-tier TIER]  # follow-up with context loaded
 ```
 
 **Waiter recovery.** A session restart or the harness's low-memory guard
@@ -160,8 +160,8 @@ family and rung under `model-selection.md` "Harness seats" and pass the
 family; the wrappers resolve it. The wrappers' fallback values apply when
 flags are omitted.
 
-- `--model` accepts the `astra` and `sol` aliases. The registry resolves
-  aliases and the omitted flag to their approved IDs. A missing or
+- `--model` accepts the `astra` alias. The registry resolves it and the
+  omitted flag to the approved ID. A missing or
   malformed mapping fails before dispatch. An explicit slug passes through
   without validation.
 - `--effort LEVEL` — passed through verbatim without validation. The CLI decides wire support. Wrapper defaults are not a task's effort floor.

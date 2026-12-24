@@ -17,7 +17,8 @@ MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
 from codex_registry import CODEX_MODELS  # noqa: E402  (lib is on sys.path via MODULE)
 
-SOL, ASTRA = CODEX_MODELS["sol"], CODEX_MODELS["astra"]
+ASTRA = CODEX_MODELS["astra"]
+OTHER_FAMILY = "gpt-6.2-sol"  # a real model outside the approved families
 CODEX_DEFAULTS = (
     'approval_policy = "on-request"\n'
     'approvals_reviewer = "auto_review"\n'
@@ -56,20 +57,16 @@ class MergeTests(unittest.TestCase):
     def test_codex_model_projections_must_match_the_owner(self):
         # Codex reads exact IDs, not roles: a stale, unknown or missing primary
         # and a stale or swapped subagent must be reported, not left to the next
-        # dispatch. The primary role is the user's pick: either approved ID passes.
-        for primary in (ASTRA, SOL):
-            with self.subTest(primary=primary):
-                self.assertFalse(self.audit(
-                    CODEX_CONFIG.replace(f'model = "{ASTRA}"', f'model = "{primary}"', 1)))
+        # dispatch.
+        self.assertFalse(self.audit(CODEX_CONFIG))
         for name, old, new in (
             ("primary missing", f'model = "{ASTRA}"\n', ''),
-            ("primary old Sol", f'model = "{ASTRA}"', 'model = "gpt-6.1-sol"'),
             ("primary old Astra", f'model = "{ASTRA}"', 'model = "gpt-6-astra"'),
-            ("primary unknown", f'model = "{ASTRA}"', 'model = "gpt-6.2-luna"'),
-            ("subagent is Sol", f'default_subagent_model = "{ASTRA}"',
-             f'default_subagent_model = "{SOL}"'),
+            ("primary other family", f'model = "{ASTRA}"', f'model = "{OTHER_FAMILY}"'),
+            ("subagent other family", f'default_subagent_model = "{ASTRA}"',
+             f'default_subagent_model = "{OTHER_FAMILY}"'),
             ("subagent old pin", f'default_subagent_model = "{ASTRA}"',
-             'default_subagent_model = "gpt-6.1-sol"'),
+             'default_subagent_model = "gpt-6-astra"'),
         ):
             with self.subTest(name):
                 self.assertTrue(self.audit(CODEX_CONFIG.replace(old, new, 1)))
@@ -131,11 +128,11 @@ class CatalogTests(unittest.TestCase):
     # cannot be read, must be a finding; merge tests never read the catalog.
     def test_every_approved_model_must_be_in_a_readable_catalog(self):
         rows = (
-            ("both listed", {"models": [{"slug": SOL}, {"slug": ASTRA}]}, []),
-            ("astra missing", {"models": [{"slug": SOL}]}, [ASTRA]),
-            ("empty", {"models": []}, [SOL, ASTRA]),
-            ("no models key", {"slugs": [SOL, ASTRA]}, None),
-            ("entry without slug", {"models": [{"id": SOL}]}, None),
+            ("listed", {"models": [{"slug": ASTRA}]}, []),
+            ("astra missing", {"models": [{"slug": OTHER_FAMILY}]}, [ASTRA]),
+            ("empty", {"models": []}, [ASTRA]),
+            ("no models key", {"slugs": [ASTRA]}, None),
+            ("entry without slug", {"models": [{"id": ASTRA}]}, None),
             ("models not a list", {"models": 3}, None),
             ("invalid json", "not json", None),
             ("absent", False, None),
@@ -157,15 +154,15 @@ class CatalogTests(unittest.TestCase):
     # its family must be a finding; versions compare as numbers, not text.
     def test_a_newer_family_member_in_the_catalog_is_a_finding(self):
         rows = (
-            ("older and other families", ["gpt-5.6-sol", "gpt-6-astra", "gpt-99-luna"], []),
-            ("newer minor", ["gpt-6.10-sol"], [(SOL, "gpt-6.10-sol")]),
+            ("older and other families", ["gpt-6-astra", "gpt-99-luna"], []),
+            ("newer minor", ["gpt-6.10-astra"], [(ASTRA, "gpt-6.10-astra")]),
             ("newer major, highest wins", ["gpt-7-astra", "gpt-8-astra"],
              [(ASTRA, "gpt-8-astra")]),
         )
         for name, extra, stale in rows:
             with self.subTest(name), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory)
-                slugs = [SOL, ASTRA, *extra]
+                slugs = [ASTRA, *extra]
                 (root / "models_cache.json").write_text(
                     json.dumps({"models": [{"slug": slug} for slug in slugs]}))
                 findings = MODULE.audit_catalog(root)

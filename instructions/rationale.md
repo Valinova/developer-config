@@ -242,6 +242,10 @@ more out-of-scope changes at higher effort on merge-readiness evaluations.
 Claude models stay capped at `high` because `xhigh` worsened results in
 the user's experience, even on complex implementations.
 
+2026-12-24, user ruling: Opus 5.6 at `medium` is good enough to be the
+standard, reviews included, so `high` is reserved for complex cross-cutting
+work. Astra became cheap enough that Sol no longer earns a seat.
+
 ### opus-over-fable
 
 2026-12-21, user ruling: Opus 5.6 is superior to Fable 5.2, so Opus takes

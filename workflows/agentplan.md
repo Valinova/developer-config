@@ -33,7 +33,7 @@ existing plan artifact.
 3. Give each phase observable success criteria and lightweight orchestrator
    checks for correctness, simplicity, and adherence to any user-supplied
    North Star. Each phase also names:
-   - its **rung**, from the `model-selection.md` "Harness seats" range by the
+   - its **rung**, per `model-selection.md` "Harness seats" and the
      phase's complexity; a **seat** only when a user
      override applies (the harness's implement default otherwise);
    - whether a **courier** runs and what it reads back — only when the success

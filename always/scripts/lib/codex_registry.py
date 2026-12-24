@@ -30,7 +30,7 @@ CLI:
   codex_registry.py current-run    --task <name>
   codex_registry.py post-run       --task <name> --status <s> --log <p> ...
   codex_registry.py constants
-  codex_registry.py model          [sol|astra|SLUG]
+  codex_registry.py model          [astra|SLUG]
 
 Registry path resolution: $CODEX_REGISTRY_PATH, else
 ~/.hermes/state/codex-sessions.jsonl. Values always travel via argv or the
@@ -76,11 +76,11 @@ SOURCES = ("hermes", "claude-code")
 
 #: The roles callers select. A role is resolved only through CODEX_MODELS, so a
 #: role whose mapping is lost fails instead of reaching codex as a literal.
-CODEX_FAMILIES = ("sol", "astra")
+CODEX_FAMILIES = ("astra",)
 #: Approved wire ID per family. Upgrading is a deliberate edit of this line once
 #: the installed Codex catalog lists the slug; check-wiring.py audits the catalog
 #: and ~/.codex/config.toml, Hermes model_drift_check.py audits its configs.
-CODEX_MODELS = {"sol": "gpt-6.2-sol", "astra": "gpt-6.3-astra"}
+CODEX_MODELS = {"astra": "gpt-6.3-astra"}
 
 
 class CodexModelError(RuntimeError):

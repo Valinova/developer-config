@@ -80,7 +80,7 @@ evidence. A reviewer's suggestion is held to the same bar.
    discrepancy, compare the records and units behind each figure. Merge duplicates across areas; move anything that is
    not clear-cut out of the fix list.
 3. **Fix the clear-cut set.** New branch from the base. Opus implementers at
-   `high` with disjoint file allowlists, using
+   `medium` with disjoint file allowlists, using
    [implementer-brief.md](implementer-brief.md). Translation files are shared:
    small unique edits, re-read before each.
 4. **Prove.** Stop the dev server, run the repo's full pre-commit gate and unit
