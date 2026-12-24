@@ -345,6 +345,9 @@ target `pi/skills/<name>/SKILL.md`. The command surfaces inject the YAML
 frontmatter along with the body; that cosmetic preamble is preferable to a
 second maintained prompt.
 
+Adopting or updating someone else's skill follows `instructions/security.md`
+"Third-party skills".
+
 AWS's skills are never installed, because their descriptions would load in every
 session. For AWS work, find one with the `aws-mcp` server's `search_documentation`
 (topic `agent_skills`) and load it with `retrieve_skill`; without that server, use
@@ -386,8 +389,9 @@ instructions/model-selection.md     canonical model profiles, harness seats, and
                                     read on dispatch
 instructions/issues.md              issue bar and filing — not auto-loaded; principles §8 and the
                                     issue-bar hook point here
-instructions/security.md            supply chain, secrets, untrusted input — not auto-loaded;
+instructions/security.md            security front door: posture, supply chain, secrets — not auto-loaded;
                                     every harness reaches it through the principles §2 pointer
+instructions/app-defense.md         defending live apps, layer by layer; reached from security.md
 instructions/agent-guidance.md      reference, not auto-loaded
 pi/model-defaults.md                 Pi dispatch projection, loaded via APPEND_SYSTEM.md
 grok/model-defaults.md               Grok Build dispatch projection, loaded via
