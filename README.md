@@ -45,8 +45,7 @@ instructions/     The doctrine, one owner per fact: principles, dispatch-bootstr
                   durable-worktrees, rationale (reference, not auto-loaded).
 claude-root.md    Becomes ~/.claude/CLAUDE.md via symlink. Pure @imports.
 SETUP.md          The wiring contract + verification checklist. No install script.
-workflows/        One shared body per delivery workflow (agentplan, execute-plan,
-                  full-docs, longrun, rev, babysit). Not a skill dir, never linked.
+workflows/        One shared body per delivery workflow. Never linked as skills.
 always/
   scripts/        Dispatch wrappers (Codex, Claude, Pi), Grok ACP runner, hook
                   guards, wiring and private-terms checkers, reap-orphan-mcp.sh (runaway reaper).
@@ -119,6 +118,8 @@ coderabbit/       Canonical CodeRabbit path-instruction snippets, copied per rep
                                            ▼
    /longrun = agentplan → execute-plan → rev → docs → (push → PR) → babysit
    (each stage independently invokable; rev/babysit never recurse into longrun)
+   /pr-review = read-only correctness review, standalone or via babysit
+                when there is no hosted reviewer
    Seats and overrides: instructions/model-selection.md "Harness seats".
 ```
 

@@ -35,8 +35,8 @@ Otherwise do it yourself: a handful of reads or edits isn't worth a helper.
 
 **Read before you dispatch.** Before any dispatch (`Agent`, `spawn_agent`,
 `claude -p`, `claude-exec.sh`, `codex-exec.sh`, `pi-exec.sh`) or any
-workflow skill (`agentplan`, `execute-plan`, `rev`, `docs`, `full-docs`,
-`comment-audit`, `babysit`, `longrun`), read
+workflow skill (those backed by `~/Development/developer-config/workflows/`
+plus `docs` and `comment-audit`), read
 `~/Development/developer-config/instructions/model-selection.md` unless it is
 already loaded, and
 `~/Development/developer-config/instructions/codex-delegation.md`: all of it,

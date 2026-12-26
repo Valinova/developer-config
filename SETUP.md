@@ -68,7 +68,7 @@ The repo is cloned at `~/Development/developer-config` on every machine
 | `~/.pi/agent/scripts` | symlink | `always/scripts` |
 | `~/.claude/commands/<f>` | symlink each | `always/commands/{shared,claude}/<f>` (both dirs) |
 | `~/.pi/agent/prompts/<f>` | symlink each | `always/commands/{shared,pi}/<f>` (both dirs) |
-| `~/.hermes/skills/software-development/<name>` | symlink each | `hermes/skills/<name>` (Hermes-owned only: `agentplan`, `execute-plan`, `rev`, `babysit`, `longrun`) |
+| `~/.hermes/skills/software-development/<name>` | symlink each | `hermes/skills/<name>` |
 | `~/.hermes/skills/software-development/{docs,clearcut-review}` | symlink each | `always/skills/<name>` (harness-neutral, same files Claude, Codex, Pi, and Grok Build read) |
 | `~/.hermes/scripts/sync-soul-principles.py` | symlink | `hermes/scripts/sync-soul-principles.py` (SOUL principles embedder; Hermes hosts only) |
 
@@ -170,7 +170,7 @@ get conversational approval); `bypassPermissions` still skips that tier.
 
 Grok skills *are* slash commands — there is no `always/commands/grok/` and no
 `~/.grok/commands/` links. Shared skills come from `always/skills/` via
-per-skill symlinks into `~/.grok/skills/`; the delivery six are stubs under
+per-skill symlinks into `~/.grok/skills/`. Delivery skills are stubs under
 `grok/skills/` over `workflows/`. Grok invokes the Codex wrappers through the
 same `~/.claude/scripts/` links; there is no second Grok wrapper set. A user skill named `execute-plan` overrides Grok's bundled
 Graphite DAG `/execute-plan`; that shadow is intentional so `/execute-plan`
@@ -229,12 +229,10 @@ model and permission keys in `settings.json` are audited by `check-wiring.py`.
 Harness-neutral skills live once under `always/skills/<name>/SKILL.md` and are
 per-skill symlinked into Claude, Codex, Pi, Grok Build, and Antigravity (never
 whole-directory links — Codex owns `.system/` inside its skill root).
-The delivery set (`agentplan`, `execute-plan`, `full-docs`, `longrun`, `rev`,
-`babysit`; Hermes has no `full-docs`) has one body per workflow at
-`workflows/<name>.md`, outside every skills directory so nothing indexes or
-links it. Each linked `<harness>/skills/<name>/SKILL.md` is a stub whose body below
-its frontmatter is identical across harnesses and points to
-`workflows/<name>.md`.
+Delivery skills share one body at `workflows/<name>.md`, outside every skills
+directory so nothing indexes or links it. Hermes omits `full-docs`. Each
+`<harness>/skills/<name>/SKILL.md` points to the shared workflow and must be
+identical across harnesses below the frontmatter.
 
 `codex-functionality-review` and `codexclear` are Codex-only.
 
@@ -413,8 +411,6 @@ a second owner; a deliberate override must be labeled as one).
 - Start with the read-only checker below. Pi startup, including `pi --help`,
   can install configured packages; use `PI_OFFLINE=1` for Pi diagnostics.
 - [ ] `python3 always/scripts/check-wiring.py` exits 0.
-      On Hermes installs, this includes `agentplan`, `execute-plan`, `rev`,
-      `babysit`, `longrun`, and shared `docs` and `clearcut-review` under `skills/software-development/`.
 - [ ] `python3 always/scripts/check-workflow-stubs.py` exits 0 (every delivery-skill stub points at an existing `workflows/*.md`).
 - [ ] `~/.codex/AGENTS.md` resolves to `codex/AGENTS.md`; `python3 always/scripts/check-wiring.py --check` exits 0.
 - [ ] `~/.codex/config.toml` retains all machine-owned settings after merging.
@@ -425,7 +421,7 @@ a second owner; a deliberate override must be labeled as one).
 - [ ] *If Pi is installed:* `~/.pi/agent/AGENTS.md` starts with `# Engineering principles`; role profiles under `~/.pi/agent/agents/` have no pinned model/thinking.
 - [ ] *If Grok Build is installed:* `~/.grok/config.toml` retains all machine-owned settings after merging.
 - [ ] *If Grok Build is installed:* a fresh `grok inspect` lists `00-principles.md`, `05-dispatch-bootstrap.md`, `10-git-operations.md`, and `30-model-defaults.md` as loaded project instructions. `~/.claude/CLAUDE.md` if listed is tagged `[disabled]` (unexpanded `@import` stub).
-- [ ] *If Grok Build is installed:* `grok inspect` labels the delivery six `user` from `~/.grok/skills`, not `user [claude]`, and lists an MCP server named `convex` from `~/.grok/config.toml`.
+- [ ] *If Grok Build is installed:* `grok inspect` labels every delivery skill `user` from `~/.grok/skills`, not `user [claude]`, and lists an MCP server named `convex` from `~/.grok/config.toml`.
 - [ ] Fresh Claude Code and Codex sessions see principles and dispatch-bootstrap;
       Claude Code also sees its conventions. Codex reads git-operations and testing
       through the principles pointers, and model-selection and codex-delegation
@@ -487,10 +483,8 @@ symlink them back like `sync-soul-principles.py`, adding their contract rows.
 
 Two things make Hermes drift quietly, so re-check it whenever doctrine changes:
 `~/.hermes/skills/` is otherwise gitignored (local/agent skills have no history);
-the `/longrun` family is the exception — those five skills (`agentplan`,
-`execute-plan`, `rev`, `babysit`, `longrun`) are owned here under `hermes/skills/`
-and only *loaded* via symlink; `docs` and `clearcut-review` load from
-`always/skills/` alongside them.
+delivery skills load via symlinks to `hermes/skills/` and the shared
+`docs` and `clearcut-review` load from `always/skills/`.
 Hermes restating doctrine in other local skills is still drift — prefer a
 pointer at this repo.
 Model/effort policy: read `instructions/model-selection.md` "Harness seats"

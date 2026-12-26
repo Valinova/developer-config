@@ -1,0 +1,7 @@
+interface:
+  display_name: "PR Review"
+  short_description: "Read-only correctness review of a PR or a pinned commit range"
+  default_prompt: "Use $pr-review to review the current pull request for correctness."
+
+policy:
+  allow_implicit_invocation: false
