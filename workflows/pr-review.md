@@ -109,11 +109,17 @@ work back from real consumers to producers within this round.
 
 The orchestrator tries to disprove each claim against the pinned caller,
 guard, prior behavior and contract. Require a reachable producer of the
-triggering state before admitting a finding. Merge duplicates by cause,
+triggering state for a product finding. Merge duplicates by cause,
 trigger and consequence. Give each confirmed regression a pinned path and
 line (old side for deletion), trigger, expected versus actual result and
 impact. Separate pre-existing defects and unresolved claims with missing
 evidence. Drop disproved claims and speculation.
+
+For a claim about what a test detects, trace a concrete wrong result
+through the fixture and every relevant assertion. What would still pass?
+Distinguish a lost check from a new test that passes without proving its
+stated behavior. Report either as a test issue. A request to cover a
+different behavior alone is out of scope.
 
 Combine coverage into one scratch JSON outside the repository. Use full
 commit IDs and assign every inventory ID exactly once by the behavior
