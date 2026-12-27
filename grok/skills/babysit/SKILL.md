@@ -1,6 +1,6 @@
 ---
 name: babysit
-description: 'Takes the open pull request through one round: waits for CI and the CodeRabbit review, applies clear-cut fixes, teaches CodeRabbit, and pushes once. Use only when the user explicitly invokes "babysit" or as the final longrun stage.'
+description: Checks CI and the hosted review on an open pull request, using local "pr-review" when there is no hosted reviewer. Applies one round of clear-cut fixes and pushes once if needed. Runs only on explicit "babysit" invocation or as the final "longrun" stage.
 disable-model-invocation: true
 ---
 

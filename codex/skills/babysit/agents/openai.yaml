@@ -1,7 +1,7 @@
 interface:
   display_name: "Babysit"
-  short_description: "Take the open PR through one round of CI and CodeRabbit, then report"
-  default_prompt: "Use $babysit to take the current pull request through one round of CI and CodeRabbit."
+  short_description: "Check CI and hosted or local review, then apply one fix round"
+  default_prompt: "Use $babysit to check CI and the hosted or local review on the current pull request and apply one round of clear-cut fixes."
 
 policy:
   allow_implicit_invocation: false
