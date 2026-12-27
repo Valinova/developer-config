@@ -119,7 +119,7 @@ coderabbit/       Canonical CodeRabbit path-instruction snippets, copied per rep
    /longrun = agentplan → execute-plan → rev → docs → (push → PR) → babysit
    (each stage independently invokable; rev/babysit never recurse into longrun)
    /pr-review = read-only correctness review, standalone or via babysit
-                when there is no hosted reviewer
+                when there is no hosted reviewer or with explicit --shadow
    Seats and overrides: instructions/model-selection.md "Harness seats".
 ```
 

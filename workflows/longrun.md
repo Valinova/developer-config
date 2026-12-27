@@ -21,6 +21,10 @@ never set by this workflow's name.
 
 ## Resume contract
 
+Only for `longrun --shadow`, carry the flag through handoffs and resumes to
+[stage 8](babysit.md#shadow-comparison). Limit live PR reads to identity and
+commit metadata until the blind pass ends.
+
 Before running a stage, inspect the branch, its history, artifacts, and
 verification evidence. A stage already completed for the current objective is
 satisfied: resume at the first incomplete one (a still-valid reviewed plan
@@ -99,7 +103,7 @@ is the fallback when unsure, not a ritual.
    §8-bar items, and unstated scale or architecture assumptions). Follow
    [PR status](../instructions/git-operations.md#pr-status). A blocked run
    remains incomplete.
-8. Run `babysit` on the opened pull request.
+8. Run `babysit` on the opened pull request, passing through `--shadow` if set.
 
 ## Stop conditions
 

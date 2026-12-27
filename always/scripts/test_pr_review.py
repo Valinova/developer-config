@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise the review CLI against local commits in a disposable repository."""
+"""Exercise the review CLIs with disposable repositories and private state."""
 import json
 import os
 from pathlib import Path
@@ -112,6 +112,92 @@ class ReviewTests(unittest.TestCase):
                 self.assertNotIn("private-reason", result.stderr)
                 if status == 1:
                     self.assertIn("4", result.stderr)
+
+
+class ShadowTests(unittest.TestCase):
+    base, head = "a" * 40, "b" * 40
+    risk = {"risk": "high", "reason": "private change"}
+    local = {"status": "complete", "report": "private result"}
+    finding = {"issue": "private issue", "source": "both", "impact": "material", "decision": "fixed"}
+    outcome = {"status": "paired", "note": "private note", "cost_usd": 0.5, "findings": [finding]}
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.home = Path(tmp.name)
+        self.root = self.home / ".local/state/pr-review-shadow"
+        self.directory = self.root / "org/repo/7" / self.head
+
+    def freeze(self, phase, data, *, reject=False, repo="Org/Repo", pr="7", base=base, head=head):
+        script = CLI.with_name("review-shadow.py")
+        result = subprocess.run(
+            [sys.executable, script, repo, pr, base, head, phase], cwd=self.home,
+            env={"HOME": str(self.home)}, capture_output=True, text=True,
+            input=data if isinstance(data, str) else json.dumps(data),
+        )
+        self.assertNotIn(str(script), result.stderr)
+        self.assertNotIn("private", result.stderr)
+        self.assertEqual(result.returncode, 2 if reject else 0, result.stderr)
+        self.assertEqual(bool(result.stderr), reject)
+        path = self.directory / (phase + ".json")
+        self.assertEqual(result.stdout, "" if reject else str(path) + "\n")
+        return path
+
+    # A coverage receipt cannot prove when each side was frozen or protect the original.
+    def test_private_records_stay_bound_to_the_first_pinned_comparison(self):
+        self.freeze("local", self.local, reject=True)
+        for phase, data in (("risk", self.risk), ("local", self.local), ("outcome", self.outcome)):
+            with self.subTest(phase=phase):
+                path = self.freeze(phase, data)
+                if phase == "risk":
+                    self.freeze("outcome", self.outcome, reject=True)
+                    self.freeze("local", self.local, base="c" * 40, reject=True)
+                key = {"risk": "reason", "local": "report", "outcome": "note"}[phase]
+                self.freeze(phase, data | {key: "revised"}, repo="org/repo", reject=True)
+                self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+                record = json.loads(path.read_text())
+                self.assertTrue(record.pop("frozen_at"))
+                self.assertEqual(record, dict(data, repo="org/repo", pr=7, base=self.base, head=self.head))
+        self.assertEqual(self.root.stat().st_mode & 0o777, 0o700)
+
+    # A restart must not recreate the original risk assessment with hindsight.
+    def test_missing_or_damaged_predecessor_stops_the_comparison(self):
+        risk = self.freeze("risk", self.risk)
+        self.freeze("local", self.local)
+        backup = risk.rename(self.home / "backup")
+        self.freeze("risk", self.risk, reject=True)
+        risk.symlink_to(backup)
+        self.freeze("outcome", self.outcome, reject=True)
+        risk.unlink()
+        risk.write_text("{")
+        self.freeze("outcome", self.outcome, reject=True)
+        self.assertFalse((self.directory / "outcome.json").exists())
+
+    # An incomplete report is useful evidence but never a valid paired observation.
+    def test_only_valid_evidence_can_be_frozen(self):
+        for data in ('{"risk":"low","risk":"high","reason":"private"}', self.risk | {"reason": " "},
+                     self.risk | {"extra": 1}, "[]", "private"):
+            with self.subTest(data=data):
+                self.freeze("risk", data, reject=True)
+        self.freeze("risk", self.risk)
+        self.freeze("local", self.local | {"status": "incomplete"})
+        self.freeze("outcome", self.outcome, reject=True)
+        valid = self.outcome | {"status": "unpaired", "cost_usd": None}
+        for change in ({"cost_usd": True}, {"cost_usd": -1}, {"cost_usd": float("inf")},
+                       {"findings": [self.finding | {"source": "unknown"}]}):
+            with self.subTest(change=change):
+                self.freeze("outcome", valid | change, reject=True)
+        self.freeze("outcome", valid)
+
+    # Git ref checks do not protect paths supplied to a local recorder.
+    def test_invalid_identity_and_symlinks_cannot_redirect_evidence(self):
+        for change in ({"repo": "org/.."}, {"pr": "../7"}, {"head": "bad"}, {"base": "abc"}):
+            with self.subTest(change=change):
+                self.freeze("risk", self.risk, reject=True, **change)
+        self.root.parent.mkdir(parents=True)
+        self.root.symlink_to(self.home)
+        self.freeze("risk", self.risk, reject=True)
+        self.assertFalse((self.home / "org").exists())
 
 
 if __name__ == "__main__":
