@@ -57,6 +57,9 @@ Specify principles §§5, 6, 8, an empty edit allowlist and no nesting.
   with a neighboring valid state or sibling caller. Reverse event order
   where it matters. Did the action actually take effect? Compare everything
   it touches with what its caller requested. What does the next read see?
+  Trace affected labels and model prompts to the fields they use. Can a
+  person or agent tell targets apart? If selection or eligibility changes
+  while an action is pending, where do success and failure land?
   Find the guard that would defeat the counterexample. Could a changed
   test pass without exercising the intended action?
   Return evidence for each claim and coverage by file ID. No finding
@@ -72,8 +75,8 @@ work back from real consumers to producers within this round.
   that distinguishes success from refusal.
 - With two valid candidates, do readers agree on identity and precedence?
   Can a later partial update erase a fact on the next read?
-- Can users tell which target the action affects? Does its effect match
-  what the control offered?
+- What work starts, continues or stops after acceptance, refusal or partial
+  completion? What did the caller expect, and what gets recorded or charged?
 
 ## Challenge and account
 
@@ -87,8 +90,8 @@ evidence. Drop disproved claims and speculation.
 
 Combine coverage into one scratch JSON outside the repository. Use full
 commit IDs and assign every inventory ID exactly once by the behavior
-actually examined or the reason it remains open. The orchestrator finishes
-outstanding hunk reads or keeps the gap. Name the unexamined change or
+actually examined or the reason it remains open. Have the independent reviewer
+finish outstanding hunk reads or keep the gap. Name the unexamined change or
 missing evidence in each gap. Unrelated unchanged text can go unread.
 Static evidence can settle a claim without running tests.
 
