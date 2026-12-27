@@ -14,7 +14,9 @@ Implementer leaves make no git writes.
 
 ## Select review
 
-Pin the live PR, both repositories, branches and commit IDs. Inspect all
+Pin the live PR, both repositories, branches and commit IDs. Only for
+`babysit --shadow`, use metadata alone and run the [blind pass](#shadow-comparison)
+before reading hosted signals. Then, in either mode, inspect all
 checks, statuses, review requests, reviews, threads and comments for hosted
 reviewers. Distinguish earlier results from current coverage.
 
@@ -31,7 +33,8 @@ reviewers. Distinguish earlier results from current coverage.
   repo owner, trusted repo or integration evidence, or consistent absence
   across recent comparable completed PRs. Prepare the pinned objects below.
   Read and follow [pr-review](pr-review.md) on those pins alongside CI,
-  even if no checks run.
+  even if no checks run. In shadow mode use the same independent pass once.
+  If already attempted, require its complete, valid report or stop incomplete.
 - **Unknown.** Missing YAML, an empty or pending check list, or a failed
   API read cannot establish absence. Resolve uncertainty from the host or
   report incomplete.
@@ -55,7 +58,7 @@ push. Never repeat local review.
    selected review. Before fixes, refresh hosted signals, wait for any new
    reviewers and merge late findings with local results by cause. A confirmed
    CI failure goes to the fix pass. Stop on an unknown result or incomplete
-   review. Verify the target and require the local branch and HEAD to match
+   required review. Verify the target and require local branch and HEAD to match
    the reviewed head before edits. Protect
    [parallel WIP](../instructions/git-operations.md#parallel-wip).
 2. **Integrate and fix.** If behind or conflicting, inspect upstream effects
@@ -83,3 +86,56 @@ locally. Report merge-ready only when the target matches, review is
 settled, CI passes where present, principles §4 "Ship gate" holds and no
 accepted finding remains open. Otherwise report what remains. Merge only
 when the user directed "merge when ready" and named squash or merge commit.
+
+## Shadow comparison
+
+`--shadow` authorizes one private comparison per head, even at low risk. CI and
+configured reviews run normally. Never request, retry, skip or pay for a
+hosted review because of shadow. Keep comparison data out of PRs and replies.
+
+Keep the target repo, PR and original full commit IDs after fixes. Send one JSON
+object per step from a private file outside the checkout. Store only approved
+summaries, never secrets, patches, raw comments or transcripts.
+
+```sh
+python3 ~/Development/developer-config/always/scripts/review-shadow.py \
+  "$owner_repo" "$pr" "$base" "$head" "$step" < "$private_json"
+```
+
+Check `~/.local/state/pr-review-shadow/<owner>/<repo>/<PR>/<head>/` first
+(lowercase repo path). Verify identity and both pins. Reuse immutable
+`risk.json`, `local.json` and `outcome.json` in order. Resume at the first
+missing step only if still blind where required. Never repeat discovery,
+overwrite a record or backfill a prediction. On contamination, isolation,
+classification or recording failure, report the unpaired gap privately and
+continue ordinary selection. Preserve incomplete evidence where possible.
+Never invent missing records or waive a required review.
+
+1. **risk** — Prepare objects per [Verify the target](#verify-the-target).
+   Use [pr-review](pr-review.md#pin-the-change)'s inventory and isolation.
+   Announce and run fresh Astra via its probed zero-tool Codex command on
+   the pinned diff and context alone. Exclude author claims, reviews and prior outcomes.
+   Lock `{risk, reason}` before discovery. Ask for one sentence weighing
+   consequence, reach and complexity over line count. Use low for cosmetic,
+   normal for contained behavior, high for serious or cross-cutting exposure,
+   critical for severe irreversible harm. Only high and critical would request
+   hosted review. This prediction has no authority over delivery.
+2. **local** — Run fresh [pr-review](pr-review.md) on the same pins with
+   its challenge and coverage checks. Withhold the prediction and reason
+   from discovery even on resume. Freeze `{status, report}` (complete or
+   incomplete, evidence and gaps) before reading checks, reviews or comments.
+   Resume normal selection. A shadow gap alone never blocks settled hosted review.
+   Validate claims against the pinned source and triage once in the usual round.
+3. **outcome** — After the final live recheck or on early stop, record
+   `{status, note, cost_usd, findings}`. Count late reviews only for the
+   original pins, excluding fix commits. Use `paired` only for complete blind
+   local and independent hosted coverage verified against trusted reviewer
+   identity, the same head and the same merge base. Use `unpaired` for
+   absent, unknown, skipped, rate-limited, failed, partial, mismatched or
+   contaminated evidence. Explain coverage and gaps in the note.
+   Use actual hosted USD cost or `null` if unknown. Merge findings only when
+   the same necessary fix resolves them. Record `{issue, source, impact, decision}`
+   using local/hosted/both for independent discovery and minor/material for
+   consequence. Use fixed only for a verified fix delivered to the live PR.
+   Otherwise use accepted (agreed but outstanding), declined or unresolved.
+   Use `[]` for no findings. Missing evidence never counts as clean.
