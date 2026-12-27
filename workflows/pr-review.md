@@ -108,12 +108,19 @@ work back from real consumers to producers within this round.
 ## Challenge and account
 
 The orchestrator tries to disprove each claim against the pinned caller,
-guard, prior behavior and contract. Require a reachable producer of the
-triggering state for a product finding. Merge duplicates by cause,
-trigger and consequence. Give each confirmed regression a pinned path and
-line (old side for deletion), trigger, expected versus actual result and
-impact. Separate pre-existing defects and unresolved claims with missing
-evidence. Drop disproved claims and speculation.
+guard, prior behavior and contract. For a product finding, trace a reachable
+producer of the triggering state. Compare the same legitimate input at
+merge base and head. Attribute only the changed outcome to the PR, including
+harm newly reachable through an old defect. If a consequential product claim
+turns on a missing fact, name it, read the specific producer, guard or consumer
+under the pinned evidence rules and challenge that claim again. Report any claim
+that still lacks decisive evidence as unresolved and name the gap. Separate
+pre-existing defects from regressions. Drop disproved claims and speculation.
+
+Merge duplicates by cause, trigger and consequence. Group distinct
+counterexamples into one finding only when the same necessary fix resolves
+them all. Preserve each trigger, pinned path and line (old side for
+deletion), expected versus actual result and impact.
 
 For a claim about what a test detects, trace a concrete wrong result
 through the fixture and every relevant assertion. What would still pass?
@@ -142,5 +149,6 @@ return the pinned report to [babysit](babysit.md#verify-the-target) for
 its live target and integration check.
 
 Report pins, scope, reviewers and effort, findings, gaps and what each pass
-uniquely caught, including zero. For historical calibration freeze this
+uniquely caught, including zero. Distinguish independent discoveries from
+stronger proof of an existing finding. For historical calibration freeze this
 local report before comparing with later evidence. Keep cases private.
