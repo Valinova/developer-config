@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
-"""Deny shell commands that fetch code and run it, or install agent skills and plugins.
+"""Deny shell commands that fetch code and run it, install agent skills and plugins,
+or change a repo's dependencies with a package manager it does not use.
 
 security.md "Remote code" enforcer: a skill is instructions the agent obeys, and
 under bypass a poisoned one runs its script with no prompt. This stops the usual
 routes (a download piped into an interpreter, a one-off registry package, a
 skill or plugin install) and fails open on what it cannot parse. It is not a
 sandbox: a script downloaded by one command and run by the next still runs.
+
+Another package manager ignores the repo's lockfile and its install-script and
+cooldown settings, so only the repo's own one may change dependencies.
 
 Same envelope as issue-bar-guard.py (Claude, Codex, Grok, Antigravity).
 """
@@ -47,6 +51,19 @@ PACKAGE_FLAGS = {"-p", "--package", "--from", "--with", "--spec"}
 RUNNER_VALUE_FLAGS = {"-w", "--workspace", "--python", "--prefix", "--index-url"}
 CREATORS = {("npm", "create"), ("npm", "init"), ("pnpm", "create"), ("yarn", "create"), ("bun", "create")}
 
+# In order of preference when a folder holds more than one.
+LOCKFILES = {
+    "pnpm-lock.yaml": "pnpm", "bun.lock": "bun", "bun.lockb": "bun",
+    "yarn.lock": "yarn", "package-lock.json": "npm",
+}
+PACKAGE_MANAGERS = set(LOCKFILES.values())
+DEPENDENCY_VERBS = {
+    "install", "i", "add", "ci", "clean-install", "uninstall", "un", "remove", "rm", "unlink",
+    "update", "up", "upgrade", "dedupe", "prune", "link", "ln", "import",
+}
+DIRECTORY_FLAGS = {"--prefix", "-C", "--dir", "--cwd"}
+MANAGER_VALUE_FLAGS = {"--filter", "-F", "--workspace"}
+
 AGENT_CLIS = {"claude", "codex", "agy", "grok", "gemini", "hermes", "pi", "gh"}
 AGENT_NOUNS = {"plugin", "plugins", "skill", "skills", "extension", "extensions"}
 INSTALL_VERBS = {"add", "install", "i", "update", "upgrade", "tap"}
@@ -57,6 +74,13 @@ REASON = (
     "what it runs and where it comes from, and let them run it in their own terminal. "
     "For a tool the project already installs, use `pnpm exec <tool>`, "
     "`npx --no-install <tool>` or `bunx --no-install <tool>`."
+)
+
+
+MANAGER_REASON = (
+    "Wrong package manager: {folder} uses {owner}, and `{command}` would change its "
+    "dependencies outside {owner}'s lockfile and safeguards. Use `{owner} install`, "
+    "`{owner} add <package>` or `{owner} remove <package>`."
 )
 
 
@@ -208,8 +232,51 @@ def agent_install(words: list[str]) -> bool:
     return "convex" in {package_name(word) for word in words[:4]} and "ai-files" in args and bool(INSTALL_VERBS & set(args))
 
 
+def repo_manager(directory: pathlib.Path) -> tuple[str, pathlib.Path] | None:
+    """The nearest package manager pin or lockfile, and the folder that holds it."""
+    directory = directory.resolve()
+    for folder in (directory, *directory.parents):
+        try:
+            pin = json.loads((folder / "package.json").read_text()).get("packageManager")
+        except (OSError, ValueError, AttributeError):
+            pin = None
+        if isinstance(pin, str) and (name := pin.partition("@")[0]) in PACKAGE_MANAGERS:
+            return name, folder
+        if name := next((name for file, name in LOCKFILES.items() if (folder / file).exists()), None):
+            return name, folder
+    return None
+
+
+def foreign_dependency_change(words: list[str], directory: pathlib.Path | None) -> str | None:
+    """Why this dependency change is refused, or None when it is the repo's own manager or no change."""
+    name, args = os.path.basename(words[0]), words[1:]
+    if name not in PACKAGE_MANAGERS or {"-g", "--global", "--location=global"} & set(args):
+        return None
+    positional = []
+    rest = iter(args)
+    for word in rest:
+        flag, _, value = word.partition("=")
+        if flag in DIRECTORY_FLAGS:
+            target = os.path.expanduser(value or next(rest, ""))
+            unknown = "$" in target or "`" in target or directory is None and not os.path.isabs(target)
+            directory = None if unknown else pathlib.Path(directory or "/", target)
+        elif word in MANAGER_VALUE_FLAGS or word == "-w" and name == "npm":  # pnpm's -w takes no value
+            next(rest, None)
+        elif not word.startswith("-"):
+            positional.append(word)
+    bare_install = name == "yarn" and not {"--version", "-v", "--help", "-h"} & set(args)
+    verb = positional[0] if positional else "install" if bare_install else ""
+    changes = verb in DEPENDENCY_VERBS or verb == "audit" and ("fix" in positional or "--fix" in args)
+    if not changes or directory is None or (found := repo_manager(directory)) is None:
+        return None
+    owner, folder = found
+    if owner == name:
+        return None
+    return MANAGER_REASON.format(folder=folder, owner=owner, command=f"{name} {verb}")
+
+
 def violation(command: str, directory: pathlib.Path | None) -> str | None:
-    """Say what the command does that is refused, or None."""
+    """The reason the command is refused, or None."""
     piped_download = False
     consumer = False  # the previous command runs whatever a following $( or <( prints
     for operator, raw in segments(command):
@@ -220,16 +287,16 @@ def violation(command: str, directory: pathlib.Path | None) -> str | None:
         name, args = os.path.basename(words[0]), words[1:]
         piped_download = piped_download and operator in ("|", "|&")
         if name in FETCHERS and consumer and "(" in operator:
-            return "runs a script straight from a download"
+            return REASON.format(what="runs a script straight from a download")
         if piped_download and runs_stdin(name, args):
-            return "pipes a download into an interpreter"
+            return REASON.format(what="pipes a download into an interpreter")
         decodes = name == "base64" and bool({"-d", "-D", "--decode"} & set(args))
         piped_download = piped_download or name in FETCHERS or decodes
 
         evaluates = name in SHELLS or name in ("eval", "source", ".") or bool(INTERPRETER.match(name))
         program = next((arg for arg in args if not arg.startswith("-")), "")
         if evaluates and FETCH_SUBSTITUTION.match(" ".join(args) if name == "eval" else program):
-            return "runs a script straight from a download"
+            return REASON.format(what="runs a script straight from a download")
         consumer = evaluates and program in ("", "$")
 
         inner = None
@@ -237,13 +304,17 @@ def violation(command: str, directory: pathlib.Path | None) -> str | None:
             inner = program
         elif name == "eval":
             inner = " ".join(args)
-        if inner and (what := violation(inner, directory)):
-            return what
+        if inner and (reason := violation(inner, directory)):
+            return reason
 
         if agent_install(words):
-            return "installs or updates an agent skill or plugin, which is code and instructions the agent will follow"
+            return REASON.format(
+                what="installs or updates an agent skill or plugin, which is code and instructions the agent will follow"
+            )
         if package := fetched_package(words, directory):
-            return f"downloads and runs the package `{package}`, which is not on the allowlist"
+            return REASON.format(what=f"downloads and runs the package `{package}`, which is not on the allowlist")
+        if reason := foreign_dependency_change(words, directory):
+            return reason
 
         if name == "cd":
             target = os.path.expanduser(program)
@@ -257,9 +328,9 @@ def main() -> None:
     tool_name, tool_input, dialect = envelope(data)
     if tool_name in SHELL_TOOLS:
         cwd = tool_input.get("Cwd") or tool_input.get("workdir") or data.get("cwd")
-        what = violation(tool_input.get("command", ""), pathlib.Path(cwd) if cwd else None)
-        if what:
-            deny(REASON.format(what=what), dialect=dialect)
+        reason = violation(tool_input.get("command", ""), pathlib.Path(cwd) if cwd else None)
+        if reason:
+            deny(reason, dialect=dialect)
     if dialect == "agy":
         print(json.dumps({"decision": "allow"}))
     sys.exit(0)

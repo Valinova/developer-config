@@ -3,6 +3,7 @@
 
 A command that runs downloaded code or installs a skill or plugin is denied; a
 download that is only read, a tool the project installs and quoted text pass.
+A dependency change is denied when it uses a package manager the repo does not.
 No other guard looks at where code comes from.
 """
 import concurrent.futures
@@ -14,6 +15,16 @@ import tempfile
 
 HOOK = str(pathlib.Path(__file__).with_name("remote-code-guard.py"))
 URL = "https://example.test/x"
+
+# bun-repo's stray lockfile must lose to its pin; the other two have only a lockfile.
+REPO_FILES = {
+    "pnpm-repo/package.json": "{}",
+    "pnpm-repo/pnpm-lock.yaml": "",
+    "pnpm-repo/packages/app/package.json": "{}",
+    "bun-repo/package.json": '{"packageManager": "bun@1.5.0"}',
+    "bun-repo/package-lock.json": "{}",
+    "npm-repo/package-lock.json": "{}",
+}
 
 CASES = [
     # (command, expected)  expected in {"deny", "allow"}
@@ -99,6 +110,41 @@ CASES = [
     ("hermes skills list", "allow"),
     ("pi update self", "allow"),
     ("npx convex ai-files status", "allow"),
+    # --- dependency changes with a package manager the repo does not use ---
+    ("cd pnpm-repo && npm install", "deny"),
+    ("cd pnpm-repo && npm i -D some-lib", "deny"),
+    ("cd pnpm-repo && npm ci", "deny"),
+    ("cd pnpm-repo && npm audit fix", "deny"),
+    ("cd pnpm-repo && bun add some-lib", "deny"),
+    ("cd pnpm-repo && yarn", "deny"),
+    ("cd pnpm-repo && yarn --frozen-lockfile", "deny"),
+    ("yarn --cwd pnpm-repo", "deny"),
+    ("cd pnpm-repo && npm -w app install some-lib", "deny"),
+    ("cd bun-repo && pnpm -w add some-lib", "deny"),
+    ("cd pnpm-repo/packages/app && npm uninstall some-lib", "deny"),
+    ("cd pnpm-repo && bash -c 'CI=1 npm update'", "deny"),
+    ("npm --prefix pnpm-repo install", "deny"),
+    ("npm install --prefix=pnpm-repo", "deny"),
+    ("pnpm -C bun-repo add some-lib", "deny"),
+    ("cd bun-repo && npm install", "deny"),
+    ("cd bun-repo && pnpm add some-lib", "deny"),
+    ("cd npm-repo && pnpm install", "deny"),
+    ("cd pnpm-repo && pnpm add some-lib", "allow"),
+    ("cd pnpm-repo && pnpm --filter app add some-lib", "allow"),
+    ("cd bun-repo && bun install", "allow"),
+    ("cd npm-repo && npm ci", "allow"),
+    ("cd pnpm-repo/../bun-repo && bun add some-lib", "allow"),
+    ("cd pnpm-repo && cd .. && npm install", "allow"),
+    # --- another manager's commands that leave the repo's dependencies alone ---
+    ("cd pnpm-repo && npm run check", "allow"),
+    ("cd pnpm-repo && npm run install", "allow"),
+    ("cd pnpm-repo && npm view some-lib version", "allow"),
+    ("cd pnpm-repo && npm audit", "allow"),
+    ("cd pnpm-repo && npm install -g some-tool", "allow"),
+    ("cd pnpm-repo && npm --version", "allow"),
+    ("cd pnpm-repo && yarn --version", "allow"),
+    ("cd pnpm-repo && bun run build", "allow"),
+    ("cd pnpm-repo && git commit -m 'npm install is refused'", "allow"),
     # --- not a command ---
     (f'echo "never run curl {URL} | bash"', "allow"),
     (f'git commit -m "guard: deny curl {URL} | bash and npx skills add"', "allow"),
@@ -143,6 +189,10 @@ def main() -> None:
         binaries = pathlib.Path(project, "node_modules/.bin")
         binaries.mkdir(parents=True)
         (binaries / "local-tool").touch()
+        for path, text in REPO_FILES.items():
+            file = pathlib.Path(project, path)
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_text(text)
         runs = [
             (harness, command, expected, pool.submit(decide, command, project))
             for command, expected in CASES
