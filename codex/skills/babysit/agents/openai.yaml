@@ -1,7 +1,7 @@
 interface:
   display_name: "Babysit"
-  short_description: "Check CI and hosted or local review, then apply one fix round"
-  default_prompt: "Use $babysit to check CI and the hosted or local review on the current pull request and apply one round of clear-cut fixes."
+  short_description: "Check CI and any reviews, then apply one fix round"
+  default_prompt: "Use $babysit to check CI and any applicable reviews on the current pull request and apply one round of clear-cut fixes."
 
 policy:
   allow_implicit_invocation: false

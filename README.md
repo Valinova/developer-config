@@ -107,21 +107,37 @@ coderabbit/       Canonical CodeRabbit path-instruction snippets, copied per rep
 └──────────────┘ └──────────────┘ └────────────┘ │  plan). Codex       │
                                                  │ wrappers; claude -p │
                                                  └─────────────────────┘
-
-  WORKFLOW COMPOSITION (same shape in Claude, Codex, Pi, Grok Build; mechanics differ)
-
-   /agentplan ──────────► /execute-plan ─────────► /rev
-   plan, mutually         implement plan in        one cross-family review:
-   reviewed cross-family  verified commits +       code-simplifier + audit,
-        │                 light per-phase checks   agreed fixes committed
-        └──────────────────────┴───────────┬───────────┘
-                                           ▼
-   /longrun = agentplan → execute-plan → rev → docs → (push → PR) → babysit
-   (each stage independently invokable; rev/babysit never recurse into longrun)
-   /pr-review = read-only correctness review, standalone or via babysit
-                when there is no hosted reviewer or with explicit --shadow
-   Seats and overrides: instructions/model-selection.md "Harness seats".
 ```
+
+## PR review
+
+[Review routing](workflows/longrun.md#review-routing) keeps local checks on
+every path. With on-demand reviews, CodeRabbit is the default hosted reviewer.
+
+```
+/longrun <task> → orchestrator chooses reviews before planning
+     │
+     ├─ Trivial, no behaviour change ───────────────────► CI only
+     ├─ Standard ──────────────────► cross-family /rev ─► CI
+     └─ Elevated risk or uncertain ► cross-family /rev ─► CI + one CodeRabbit review
+```
+
+Plain `/babysit` watches CI and existing reviews on an open PR. To request a
+hosted review even on a normally skipped change, name the reviewer in your
+request or pass the same option to either workflow.
+
+```
+/longrun --reviewer greptile <task>   → Greptile only
+/babysit --reviewer coderabbit        → CodeRabbit only
+/babysit --reviewer both --shadow     → both providers and a blind local review
+```
+
+Only an explicit request for both starts two hosted reviews. Use
+[CodeRabbit opt-in](coderabbit/README.md) and set [Greptile automatic
+reviews](https://www.greptile.com/docs/quickstart) to **Never**.
+[`--shadow`](workflows/babysit.md#shadow-comparison) adds a private local
+comparison without buying another review. For a read-only local review use
+`/pr-review`. Nontrivial work without a hosted integration gets it alongside CI.
 
 ## How it all fits together
 
