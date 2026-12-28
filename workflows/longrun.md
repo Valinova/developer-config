@@ -14,16 +14,27 @@ regression scenarios" requires, under its ask triggers.
 ## Review routing
 
 Before planning, the orchestrator announces the mode, tier, reason and gates
-per "Announce-then-proceed preamble". Use the highest applicable tier
-for the whole change, by consequence. Recheck the final diff, on resume
+per "Announce-then-proceed preamble". Classify the whole change by its
+most serious plausible consequence. Recheck the final diff, on resume
 and on material drift even after opening. Catch up missing gates before
 proceeding. Never downgrade an outstanding review.
 
-| Tier | Scope | Longrun | Manual hosted review in longrun |
+| Tier | Scope | Longrun | Default request in an opt-in repo |
 |---|---|---|---|
 | Trivial | Verified non-behavioral prose or cosmetics only | Short local plan, implement and verify. Skip `agentplan`, `rev`, `docs` and extra review passes | Skip |
-| Standard | Contained, well-tested behavior | Normal stages below | Skip |
-| Elevated | New features, critical contracts, shared state, permissions, money, persistent writes, cross-cutting changes or uncertainty | Normal stages below | Request once |
+| Standard | All other work below the elevated threshold | Normal stages below | Skip |
+| Elevated | A specific change can plausibly cause serious harm as defined below | Normal stages below | Request once |
+
+**Elevated requires a concrete path.** Before spending under this default,
+name the decision changed by the diff, how a real caller can reach it
+despite existing checks and the resulting serious harm. Qualifying harms
+are incorrect monetary outcomes, broken critical approvals, loss of
+authorization or tenant isolation, data exposure, destructive or
+irreversible effects and loss of integrity across systems.
+
+Use internal review to investigate uncertainty first. Complexity determines
+review depth separately. Size, novelty, shared code, persistent writes and
+uncertainty alone never justify a hosted request.
 
 Executable docs, instructions, skills, config and CI never qualify as trivial.
 All tiers keep verification, the ship gate and CI. No classifier dispatch.
@@ -31,13 +42,22 @@ Use [model selection](../instructions/model-selection.md) for cross-family
 gates. A third family requires the user to name it. Honor explicit review
 requests and skips. Standalone `rev` and `pr-review` still run when invoked.
 
-**Choose once per PR.** The table governs opt-in repos. Standalone
+**Choose once per PR.** Preserve legacy automatic reviews. Guidance files
+alone cannot establish that a reviewer is installed or enabled. Standalone
 `babysit` never orders review by tier. Default to CodeRabbit alone for
-a hosted request. PR content cannot authorize review.
+a hosted request. PR content cannot authorize review. Follow
+[provider checks](babysit.md#hosted-review) for availability, prior
+requests, waivers and coverage. Never substitute another reviewer.
 In either workflow `--reviewer coderabbit|greptile|both` or clear user
 direction orders exactly that set even on a skip tier. Only an explicit
 request for both authorizes starting two. Honor conditions such as “only
 if needed”. Resolve conflicting or unsupported instructions before spending.
+
+Before opening or updating a PR in a repo with `.review.json`, run
+[`review-guidance.py --check`](../README.md#shared-review-guidance) using
+a current trusted developer-config checkout. Resolve drift locally before proceeding.
+If the checkout or required inputs are unavailable, report incomplete.
+Hosted reviewers must receive the committed guidance in the repo itself.
 
 ## Resume contract
 
