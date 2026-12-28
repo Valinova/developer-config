@@ -62,7 +62,7 @@ Codex, or the user selects Codex for an implementation pass.
 **How it works:**
 1. Claude Code produces the plan or diff
 2. Claude Code writes the review or implement brief
-3. Claude Code calls `~/.claude/scripts/codex-exec.sh` — a standalone shell wrapper that invokes `codex exec --sandbox workspace-write --json` directly, the same wrapper Hermes uses in Path 1 (see `codex-delegation.md`)
+3. Claude Code calls `~/.claude/scripts/codex-exec.sh` — a standalone shell wrapper that invokes `codex exec --sandbox danger-full-access --json` directly, the same wrapper Hermes uses in Path 1 (see `codex-delegation.md`)
 4. Codex CLI executes the task, returns result to Claude Code
 5. Claude Code continues the session
 

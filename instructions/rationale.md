@@ -434,11 +434,9 @@ if health checks start flagging `stalled` runs or wall-clock degrades.
 
 ### leaf-gates
 
-On this machine the Codex sandbox fails the web build on port binding and the
-repo's source-acquisition validation on spawning git, so those runs only burn
-memory — four wasted gate attempts on 2026-09-05, each a memory peak. Hence a
-brief never asks the leaf for a build or gate that needs network, port
-binding, or git subprocesses.
+The invoker reruns the full gate before committing anyway, so a leaf's build or
+gate is a second memory peak that proves nothing new. Four wasted gate attempts
+on 2026-09-05 each hit one.
 
 ### waiter-orphaning
 

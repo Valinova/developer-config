@@ -338,7 +338,7 @@ echo "test: codex-exec.sh / codex-resume.sh"
 t="$ID-x1"
 run x1 bash "$XE" "$t" "$BRIEF" --foreground
 assert_eq "$RC" "0" "codex fg rc"
-assert_eq "$(cat "$FAKE_DIR/codex.argv")" "$(printf '%s\n' exec --sandbox workspace-write --dangerously-bypass-hook-trust \
+assert_eq "$(cat "$FAKE_DIR/codex.argv")" "$(printf '%s\n' exec --sandbox danger-full-access --dangerously-bypass-hook-trust \
   -c model=$ASTRA -c model_reasoning_effort=medium -c service_tier=default --json "do the thing")" "codex default argv"
 assert_eq "$(reg "$CODEX_REG" "$t")" "\
 ts=TS agent=codex source=claude-code task=$t event=start cwd=$REPO_TOP status=running log_path=/tmp/codex-$t.log
@@ -351,7 +351,7 @@ pass "foreground run: default -c overrides, registry lines, post-run"
 
 run x1-flags bash "$XE" "$ID-x2" "$BRIEF" --foreground --model m1 --effort low --service-tier priority
 assert_eq "$RC" "0" "codex flags rc"
-assert_eq "$(cat "$FAKE_DIR/codex.argv")" "$(printf '%s\n' exec --sandbox workspace-write --dangerously-bypass-hook-trust \
+assert_eq "$(cat "$FAKE_DIR/codex.argv")" "$(printf '%s\n' exec --sandbox danger-full-access --dangerously-bypass-hook-trust \
   -c model=m1 -c model_reasoning_effort=low -c service_tier=priority --json "do the thing")" "codex flag argv"
 
 run xp1-parent env CLAUDE_CODE_SESSION_ID=$PARENT_CLAUDE bash "$XE" "$ID-xp1" "$BRIEF" --foreground

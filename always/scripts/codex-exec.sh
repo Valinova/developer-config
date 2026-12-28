@@ -169,9 +169,10 @@ CODEX_MODEL_OVERRIDES=(
 )
 
 dispatch_and_wait() {
-  # codex-cli 0.147.0 removed `exec --full-auto`; --sandbox workspace-write is its exec-mode equivalent.
+  # Unsandboxed like the Claude and Pi lanes: the macOS sandbox kills browsers, port binding and git subprocesses.
+  # The hooks in codex/hooks.json still run.
   # Hook trust is granted in the TUI only; automation vets codex/hooks.json through this repo.
-  codex exec --sandbox workspace-write --dangerously-bypass-hook-trust "${CODEX_MODEL_OVERRIDES[@]}" --json "$(dispatch_prompt)" </dev/null > "$LOG_PATH" 2>&1
+  codex exec --sandbox danger-full-access --dangerously-bypass-hook-trust "${CODEX_MODEL_OVERRIDES[@]}" --json "$(dispatch_prompt)" </dev/null > "$LOG_PATH" 2>&1
 }
 
 # Background mode: worker re-parented into its own session via detach_setsid so
@@ -181,7 +182,7 @@ dispatch_background() {
   export MODEL EFFORT SERVICE_TIER CODEX_REGISTRY_LIB CODEX_SOURCE
   export -f register_close registry_append write_post_run_summary \
             write_post_run_summary_file extract_session_id dispatch_prompt
-  detach_setsid 'if codex exec --sandbox workspace-write --dangerously-bypass-hook-trust -c "model=${MODEL}" -c "model_reasoning_effort=${EFFORT}" -c "service_tier=${SERVICE_TIER}" --json "$(dispatch_prompt)" </dev/null > "$LOG_PATH" 2>&1; then register_close "closed"; else register_close "failed" "codex exec returned non-zero"; fi'
+  detach_setsid 'if codex exec --sandbox danger-full-access --dangerously-bypass-hook-trust -c "model=${MODEL}" -c "model_reasoning_effort=${EFFORT}" -c "service_tier=${SERVICE_TIER}" --json "$(dispatch_prompt)" </dev/null > "$LOG_PATH" 2>&1; then register_close "closed"; else register_close "failed" "codex exec returned non-zero"; fi'
 }
 
 register_start
