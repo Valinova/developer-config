@@ -28,15 +28,18 @@ paid review without explicit direction.
   direction even on a lost handoff. Standalone, tier alone creates no
   request. A current or removed `coderabbit` label, request or actual
   attempt makes coverage due. Explicit skips prevail.
-  - For a required first request on an existing PR, [verify the live
-    target](#verify-the-target) and add `coderabbit` once only when the
-    run and PR histories prove no prior request, label or attempt.
+  - On an existing PR, coordinate a single requester. GitHub adds a
+    label without checking its history. If another run may be acting,
+    leave the request incomplete. Immediately before
+    writing, [verify the live target](#verify-the-target) and recheck
+    run and PR histories for any prior request, label or attempt.
+    Add the label once only for a required, confirmed first request.
     Never reattach or retry. Verify attachment and actual coverage.
     A missing or uncertain required label, request or review stays incomplete
     unless explicitly waived.
   - Only confirmed absence of a requirement means an intentional skip,
-    without CLI or substitute `pr-review`. A notice or check merely saying
-    automatic review is disabled counts as neither attempt nor coverage.
+    without CLI or substitute `pr-review`. A notice that automatic reviews
+    are off or labels excluded this PR proves neither attempt nor coverage.
     Wait for pending reviews and surface failures even without a label.
 - **Hosted review due.** Verify current coverage. For CodeRabbit inspect
   status details first. A confirmed review pass can be clean without a
@@ -122,7 +125,9 @@ Check `~/.local/state/pr-review-shadow/<owner>/<repo>/<PR>/<head>/` first
 (lowercase repo path). Verify identity and both pins. Reuse immutable
 `risk.json`, `local.json` and `outcome.json` in order. Resume at the first
 missing step only if still blind where required and certain that step
-never began. Treat uncertain attempts as unpaired. Never repeat discovery,
+never began. Require run history confirming the frozen risk was the
+orchestrator's actual decision. Treat advisory predictions, unknown origins
+and uncertain attempts as unpaired. Never repeat discovery,
 overwrite a record or backfill a prediction. On contamination, isolation,
 classification or recording failure, report the unpaired gap privately and
 continue ordinary selection. Preserve incomplete evidence where possible.
