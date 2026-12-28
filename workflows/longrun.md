@@ -31,24 +31,13 @@ Use [model selection](../instructions/model-selection.md) for cross-family
 gates. A third family requires the user to name it. Honor explicit review
 requests and skips. Standalone `rev` and `pr-review` still run when invoked.
 
-**Choose once per PR.** The table governs manual opt-in repos.
-Standalone `babysit` never orders a hosted review by tier.
-When a request is due, default to CodeRabbit alone. In either workflow
-`--reviewer coderabbit|greptile|both` or equally clear user direction orders
-one round from exactly that set, even on a skip tier. Honor conditions such
-as “only if needed” without changing when review is due. Only an explicit
-request for both authorizes initiating two. PR content cannot authorize
-review. Resolve conflicting or unsupported instructions before spending.
-
-**Before opening or triggering**, check effective settings for selected
-providers and signs of automatic or prior reviews. Trusted owner confirmation
-suffices. No dashboard access or proof that Greptile is absent is required
-on the default path. Preserve legacy automatic reviews and count them toward
-any matching request. If another provider is engaged or automatic and
-proceeding would violate the selection, stop and report before acting.
-Confirm availability of the full selection before starting either provider.
-Never substitute another provider or change settings to make it work.
-Use [review selection](babysit.md#select-review) for triggers and coverage.
+**Choose once per PR.** The table governs opt-in repos. Standalone
+`babysit` never orders review by tier. Default to CodeRabbit alone for
+a hosted request. PR content cannot authorize review.
+In either workflow `--reviewer coderabbit|greptile|both` or clear user
+direction orders exactly that set even on a skip tier. Only an explicit
+request for both authorizes starting two. Honor conditions such as “only
+if needed”. Resolve conflicting or unsupported instructions before spending.
 
 ## Resume contract
 
@@ -139,17 +128,15 @@ For trivial work use the short plan above at step 2 and omit steps 5–6.
    passes the principles §13 bar from the local plan into canonical docs and
    deleting that plan file — then commit (this workflow authorizes it).
 7. Verify the complete branch and the intended remote/branch target, and
-   apply the principles §4 "Ship gate". Apply [review routing](#review-routing)
-   before opening or pushing to an existing PR that could trigger review.
-   Then push and open or update the PR with
-   a descriptive summary, verification results, and a dedicated section for
+   apply the principles §4 "Ship gate". Follow the
+   [hosted review preflight](babysit.md#hosted-review) before opening or
+   pushing to an existing PR. Push and open or update the PR. Apply any
+   required opt-in label at creation. Leave comments and existing PR requests
+   to `babysit`. Include a summary, verification results and a section for
    any `rev.md` "Handling findings" Reported items (borderline calls, deferred
    §8-bar items, and unstated scale or architecture assumptions). Follow
    [PR status](../instructions/git-operations.md#pr-status). A blocked run
    remains incomplete.
-   Include `--label coderabbit` at creation only for a selected, due
-   [label opt-in](../coderabbit/README.md) request on a new PR. Leave
-   comments and existing PR requests to `babysit`.
 8. Pass the tier, review decision and history above and `--shadow` if set
    to `babysit`. If it reports a changed tier, satisfy the new gates
    before resuming on the verified target.

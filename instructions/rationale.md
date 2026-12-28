@@ -288,17 +288,11 @@ drew guards.
 
 ### coderabbit
 
-Every PR review spends the author's rolling allowance, which past its top
-band refills one review an hour; the local CLI spends none. So a PR gets one
-review, on the opening push, which sees the whole diff: a later delta is
-small, sits on code that review covered, and re-reviewing it stalled rounds
-for an hour. The CLI (`--deep`) caught about half of what the PR review did
-on a PR-sized sample, so only a complex PR is worth waiting out a rate limit
-for, and a simple one stands on its gate.
+The first review sees the whole diff. Reviewing small follow-up fixes
+again has stalled delivery for an hour.
 
-A review settles on CodeRabbit's status check, not on a review object: it
-posts a review only when it has findings. On 2026-09-09 an agent polling for
-a review object waited indefinitely on an already-clean PR.
+CodeRabbit can report a clean pass through its status alone. On 2026-09-09
+an agent polling for a review object waited indefinitely on an already-clean PR.
 
 ### opus-browser-walks
 

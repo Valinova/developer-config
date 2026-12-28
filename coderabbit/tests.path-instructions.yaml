@@ -1,11 +1,7 @@
 # Canonical CodeRabbit test-review instructions, derived from instructions/testing.md.
 # General on purpose: no repo names, paths or domain facts (this repo is public).
 # Repo-specific rules come from that repo's own AGENTS.md.
-# Two uses:
-#   - PR review: copy into a repo's .coderabbit.yaml (a repo file replaces any
-#     org central config, and CodeRabbit can't read this repo across orgs).
-#   - CLI fallback: invocation and review policy live in instructions/git-operations.md.
-# Edit here first, then re-copy.
+# Edit here first, then copy into each repo's .coderabbit.yaml.
 reviews:
   path_instructions:
     - path: "**/{*.test.*,*.spec.*,*_test.*,test_*.*}"

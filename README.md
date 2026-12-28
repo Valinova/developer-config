@@ -132,9 +132,9 @@ request or pass the same option to either workflow.
 /babysit --reviewer both --shadow     → both providers and a blind local review
 ```
 
-Only an explicit request for both starts two hosted reviews. Use
-[CodeRabbit opt-in](coderabbit/README.md) and set [Greptile automatic
-reviews](https://www.greptile.com/docs/quickstart) to **Never**.
+Only an explicit request for both starts two hosted reviews. See
+[hosted review](workflows/babysit.md#hosted-review) for opt-in settings
+and coverage.
 [`--shadow`](workflows/babysit.md#shadow-comparison) adds a private local
 comparison without buying another review. For a read-only local review use
 `/pr-review`. Nontrivial work without a hosted integration gets it alongside CI.
