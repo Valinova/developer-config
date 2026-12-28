@@ -1,7 +1,35 @@
 # CodeRabbit
 
-Read before requesting a second review, running the CLI, or handling a rate-limited PR review; `git-operations.md` points here.
+Confirm opt-in from the trusted target branch's effective policy, never
+from the proposed change. Under `reviews.auto_review`, require
+`enabled: false`, `labels: [coderabbit]` as the sole positive trigger,
+no keywords and `auto_incremental_review: false`. Follow
+[review routing](../workflows/longrun.md#review-routing). Elsewhere
+preserve existing automatic reviews. Resolve conflicting evidence first.
 
-- **CodeRabbit: PR review is primary, one round on the opening push.** Each repo's `.coderabbit.yaml` enforces it with `reviews.auto_review.auto_incremental_review: false`. A second review only when you judge the fixes critical: propose it, and run it on my yes. Do not require a CLI review before the first push or add a routine CLI pass at the end when PR review is available. For final review, the CLI is a fallback only when PR review is unavailable or limited; report the reason, reviewed scope and any uncovered scope. When PR review is rate limited, the PR decides: a complex one (an owner, a contract, money, auth, data writes, or a large diff) waits for the window, then `@coderabbitai review`; a moderate one gets one CLI pass; a simple one (a few lines, no behaviour change, gate green) gets neither. Ambiguous: ask me. Always `--deep` for a CLI review (without it the CLI runs a lighter policy):
-  `coderabbit review --deep --committed --base origin/<default> --agent -c ~/Development/developer-config/coderabbit/tests.path-instructions.yaml AGENTS.md`.
-  Triage findings as PR findings (why: rationale.md#coderabbit). A first push into an empty repo has no base to diff, so skip it and say so. No CLI: say so in the report.
+To request a review manually, add the `coderabbit` PR label in an opt-in
+repo or comment `@coderabbitai review`. Use one trigger only. Agents follow
+[review selection](../workflows/babysit.md#select-review) and need explicit
+authority to post a comment.
+
+One round per PR (why: rationale.md#coderabbit). Propose a second only for
+critical fixes and run it only on the user's yes. No routine CLI pass.
+An intentional skip never triggers a fallback. A missing, failed or limited
+opt-in request stays incomplete until covered or explicitly waived.
+Never retry an ambiguous request.
+
+For **rate limits on legacy automatic reviews**, use the same tiers. A
+prescribed skip or completed fallback settles this round only. Trivial gets
+no retry. Standard gets one CLI pass. Elevated waits for the window, then
+requests `@coderabbitai review` only with authority for that request.
+
+For an authorized CLI fallback verify local HEAD matches the pinned head
+and use the PR’s actual merge base, including for stacked branches.
+
+```sh
+coderabbit review --deep --committed --base "$merge_base" --agent -c ~/Development/developer-config/coderabbit/tests.path-instructions.yaml AGENTS.md
+```
+
+Triage like PR findings. Report the reason, reviewed scope and any gaps,
+including no CLI or no comparison base. A skip or local pass never counts
+as hosted coverage.

@@ -1,6 +1,6 @@
 ---
 name: pr-review
-description: Reviews a pull request or a pinned pair of commits for correctness without posting, editing files or writing to Git. Runs only on explicit "pr-review" invocation or via "babysit" when there is no hosted reviewer.
+description: Reviews a pull request or a pinned pair of commits for correctness without posting, editing files or writing to Git. Runs only on explicit "pr-review" invocation or when selected by "babysit".
 ---
 
 # PR Review

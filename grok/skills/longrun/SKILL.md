@@ -1,6 +1,6 @@
 ---
 name: longrun
-description: Runs the full autonomous delivery pipeline from adversarial planning through implementation, review, docs, push, pull request, and PR babysitting to merge-ready. Use only when the user explicitly invokes "longrun" or "long run".
+description: Runs autonomous delivery from planning through PR babysitting, choosing reviews by risk. Use only when the user explicitly invokes "longrun" or "long run".
 disable-model-invocation: true
 ---
 

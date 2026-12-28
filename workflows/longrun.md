@@ -9,15 +9,27 @@ that name.
 Run the full delivery pipeline autonomously. Invoking this workflow authorizes
 the commits, reviews, push, pull request, and babysit's one push
 required by the stages below, and the dev proof `testing.md` "PR proof and
-regression scenarios" requires, under its ask triggers. Its gates are the plan review, the final `rev`,
-and an interim review only where the approved plan names one (`dispatch-bootstrap.md`
-"External calls").
+regression scenarios" requires, under its ask triggers.
 
-## Preamble
+## Review routing
 
-Per "Announce-then-proceed preamble": the mode ("Delivery pipeline modes"),
-then the plan review's complexity read, seat, and rung — judged from the work,
-never set by this workflow's name.
+Before planning, the orchestrator announces the mode, tier, reason and gates
+per "Announce-then-proceed preamble". Use the highest applicable tier
+for the whole change, by consequence. Recheck the final diff, on resume
+and on material drift even after opening. Catch up missing gates before
+proceeding. Never downgrade an outstanding review.
+
+| Tier | Scope | Longrun | [Opt-in CodeRabbit](../coderabbit/README.md) |
+|---|---|---|---|
+| Trivial | Verified non-behavioral prose or cosmetics only | Short local plan, implement and verify. Skip `agentplan`, `rev`, `docs` and extra review passes | Skip |
+| Standard | Contained, well-tested behavior | Normal stages below | Skip |
+| Elevated | New features, critical contracts, shared state, permissions, money, persistent writes, cross-cutting changes or uncertainty | Normal stages below | Request once |
+
+Executable docs, instructions, skills, config and CI never qualify as trivial.
+All tiers keep verification, the ship gate and CI. No classifier dispatch.
+Use [model selection](../instructions/model-selection.md) for cross-family
+gates. A third family requires the user to name it. Honor explicit review
+requests and skips. Standalone `rev` and `pr-review` still run when invoked.
 
 ## Resume contract
 
@@ -37,7 +49,7 @@ invalidated, stating that invalidation first.
 
 These modes describe an invoked delivery workflow, not every task.
 `agentplan`, `execute-plan`, `rev`, `docs`, `babysit`, and `longrun` compose
-these stages:
+these stages for standard and elevated work:
 
 ```
 Full       agentplan(scope + phases) → execute-plan → rev → docs → PR → babysit
@@ -75,6 +87,8 @@ is the fallback when unsure, not a ritual.
 
 ## Stages
 
+For trivial work use the short plan above at step 2 and omit steps 5–6.
+
 1. Verify branch authority per `git-operations.md` "Direction and approval":
    ask whether to create or switch only when not already authorized, and name
    the branch yourself.
@@ -97,13 +111,18 @@ is the fallback when unsure, not a ritual.
    passes the principles §13 bar from the local plan into canonical docs and
    deleting that plan file — then commit (this workflow authorizes it).
 7. Verify the complete branch and the intended remote/branch target, and
-   apply the principles §4 "Ship gate". Then push and open a pull request with
+   apply the principles §4 "Ship gate". Then push and open or update the PR with
    a descriptive summary, verification results, and a dedicated section for
    any `rev.md` "Handling findings" Reported items (borderline calls, deferred
    §8-bar items, and unstated scale or architecture assumptions). Follow
    [PR status](../instructions/git-operations.md#pr-status). A blocked run
-   remains incomplete.
-8. Run `babysit` on the opened pull request, passing through `--shadow` if set.
+   remains incomplete. Confirm [CodeRabbit policy](../coderabbit/README.md)
+   before opening. For a selected opt-in request on a new PR, include
+   `--label coderabbit` at creation. On an existing PR leave the first
+   request to [review selection](babysit.md#select-review).
+8. Pass the tier, user overrides, request history and `--shadow` if set
+   to `babysit`. If it reports a changed tier, satisfy the new gates
+   before resuming on the verified target.
 
 ## Stop conditions
 

@@ -14,30 +14,45 @@ Implementer leaves make no git writes.
 
 ## Select review
 
-Pin the live PR, both repositories, branches and commit IDs. Only for
-`babysit --shadow`, use metadata alone and run the [blind pass](#shadow-comparison)
-before reading hosted signals. Then, in either mode, inspect all
-checks, statuses, review requests, reviews, threads and comments for hosted
-reviewers. Distinguish earlier results from current coverage.
+Pin the live PR, both repositories, branches and commit IDs. Prepare
+[missing objects](#verify-the-target) as needed. Apply
+[review routing](longrun.md#review-routing) to the pinned diff. With
+`--shadow`, run the [blind pass](#shadow-comparison) before reading hosted
+signals. Then inspect label history including removals, checks, statuses,
+requests, reviews, threads and comments. Wait for CI and all due reviewers,
+including other providers and late arrivals. Standalone, never initiate
+paid review without explicit direction.
 
-- **Hosted.** Wait for all configured reviewers. Inspect CodeRabbit's
-  status details first. “Review rate limited” means no review ran, even
-  on a pass. Otherwise a pass with no review object is clean. Only
-  [CodeRabbit policy](../coderabbit/README.md) decides fallbacks. Before a
-  CLI pass, verify local HEAD matches the pinned head and the comparison
-  starts at the PR's actual merge base, including for stacked branches.
-  A prescribed skip settles CodeRabbit's part. Report why and what went
-  unreviewed. Limits, delays, skips and failures never trigger `pr-review`.
-- **No hosted reviewer.** Require a complete current read with no contrary
-  signal. Establish absence through explicit confirmation from a trusted
-  repo owner, trusted repo or integration evidence, or consistent absence
-  across recent comparable completed PRs. Prepare the pinned objects below.
-  Read and follow [pr-review](pr-review.md) on those pins alongside CI,
-  even if no checks run. In shadow mode use the same independent pass once.
-  If already attempted, require its complete, valid report or stop incomplete.
-- **Unknown.** Missing YAML, an empty or pending check list, or a failed
-  API read cannot establish absence. Resolve uncertainty from the host or
-  report incomplete.
+- **Opt-in CodeRabbit.** Confirm [policy](../coderabbit/README.md).
+  In `longrun`, recover the requirement from the pinned change and user
+  direction even on a lost handoff. Standalone, tier alone creates no
+  request. A current or removed `coderabbit` label, request or actual
+  attempt makes coverage due. Explicit skips prevail.
+  - For a required first request on an existing PR, [verify the live
+    target](#verify-the-target) and add `coderabbit` once only when the
+    run and PR histories prove no prior request, label or attempt.
+    Never reattach or retry. Verify attachment and actual coverage.
+    A missing or uncertain required label, request or review stays incomplete
+    unless explicitly waived.
+  - Only confirmed absence of a requirement means an intentional skip,
+    without CLI or substitute `pr-review`. A notice or check merely saying
+    automatic review is disabled counts as neither attempt nor coverage.
+    Wait for pending reviews and surface failures even without a label.
+- **Hosted review due.** Verify current coverage. For CodeRabbit inspect
+  status details first. A confirmed review pass can be clean without a
+  review object. A label or green check alone proves nothing. “Review rate
+  limited” means no review ran. Follow [CodeRabbit policy](../coderabbit/README.md)
+  for limits. Missing, skipped or failed required reviews stay incomplete.
+  Never switch to `pr-review` on delay, skip, limit or failure.
+- **No hosted reviewer configured.** Require a complete current read and
+  no contrary signal. Establish absence through a trusted owner, repo or
+  integration evidence, or consistent absence on recent comparable completed
+  PRs. Except for trivial work, run [pr-review](pr-review.md) on those pins
+  alongside CI even if no checks run. If already attempted, reuse the
+  complete pinned report (including a blind pass) or stop incomplete.
+- **Unknown.** Missing YAML, empty or pending checks and failed reads cannot
+  establish absence or an intentional skip. Resolve uncertainty or report
+  incomplete.
 
 ## Verify the target
 
@@ -75,14 +90,15 @@ push. Never repeat local review.
    It confirms with "Learnings Added". Resolving threads and reactions
    teach it nothing.
 4. **Push once** if needed, rechecking the PR and push target first.
-   If CodeRabbit is active and `.coderabbit.yaml`
-   lacks `reviews.auto_review.auto_incremental_review: false`, warn that the
-   push will spend a second review. A second review needs the user's yes
-   (`coderabbit/README.md`). Wait for the new head's CI when present.
+   If the push could trigger another CodeRabbit review, follow
+   [second review policy](../coderabbit/README.md) before pushing.
+   Wait for the new head's CI when present.
 
 Recheck the live PR against the expected final base and head, including CI
-and late reviews. Distinguish the reviewed commit from fixes verified
-locally. Report merge-ready only when the target matches, review is
+and late reviews. On material drift recheck routing. When composed, return
+unmet gates to `longrun` before declaring readiness. Never restart a completed
+round. Distinguish the reviewed commit from fixes verified locally.
+Report merge-ready only when the target matches, review is
 settled, CI passes where present, principles §4 "Ship gate" holds and no
 accepted finding remains open. Otherwise report what remains. Merge only
 when the user directed "merge when ready" and named squash or merge commit.
@@ -105,25 +121,22 @@ python3 ~/Development/developer-config/always/scripts/review-shadow.py \
 Check `~/.local/state/pr-review-shadow/<owner>/<repo>/<PR>/<head>/` first
 (lowercase repo path). Verify identity and both pins. Reuse immutable
 `risk.json`, `local.json` and `outcome.json` in order. Resume at the first
-missing step only if still blind where required. Never repeat discovery,
+missing step only if still blind where required and certain that step
+never began. Treat uncertain attempts as unpaired. Never repeat discovery,
 overwrite a record or backfill a prediction. On contamination, isolation,
 classification or recording failure, report the unpaired gap privately and
 continue ordinary selection. Preserve incomplete evidence where possible.
 Never invent missing records or waive a required review.
 
-1. **risk** — Prepare objects per [Verify the target](#verify-the-target).
-   Use [pr-review](pr-review.md#pin-the-change)'s inventory and isolation.
-   Announce and run fresh Astra via its probed zero-tool Codex command on
-   the pinned diff and context alone. Exclude author claims, reviews and prior outcomes.
-   Lock `{risk, reason}` before discovery. Ask for one sentence weighing
-   consequence, reach and complexity over line count. Use low for cosmetic,
-   normal for contained behavior, high for serious or cross-cutting exposure,
-   critical for severe irreversible harm. Only high and critical would request
-   hosted review. This prediction has no authority over delivery.
+1. **risk** — Before discovery and blind to hosted findings, freeze the
+   orchestrator's actual tier on the pinned diff as `{risk, reason}`.
+   Use low for trivial, normal for standard and high for elevated (critical
+   for severe irreversible harm). Explain the consequence in one sentence.
 2. **local** — Run fresh [pr-review](pr-review.md) on the same pins with
-   its challenge and coverage checks. Withhold the prediction and reason
-   from discovery even on resume. Freeze `{status, report}` (complete or
-   incomplete, evidence and gaps) before reading checks, reviews or comments.
+   its challenge and coverage checks. Keep discovery blind to the tier,
+   reason, request decision, author and author claims, prior reviews and
+   hosted signals even on resume. Freeze `{status, report}` (complete or
+   incomplete, evidence and gaps) before reading hosted signals.
    Resume normal selection. A shadow gap alone never blocks settled hosted review.
    Validate claims against the pinned source and triage once in the usual round.
 3. **outcome** — After the final live recheck or on early stop, record
@@ -132,7 +145,8 @@ Never invent missing records or waive a required review.
    local and independent hosted coverage verified against trusted reviewer
    identity, the same head and the same merge base. Use `unpaired` for
    absent, unknown, skipped, rate-limited, failed, partial, mismatched or
-   contaminated evidence. Explain coverage and gaps in the note.
+   contaminated evidence or an interrupted or ambiguous pass. Explain
+   coverage and gaps in the note.
    Use actual hosted USD cost or `null` if unknown. Merge findings only when
    the same necessary fix resolves them. Record `{issue, source, impact, decision}`
    using local/hosted/both for independent discovery and minor/material for

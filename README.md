@@ -107,21 +107,30 @@ coderabbit/       Canonical CodeRabbit path-instruction snippets, copied per rep
 └──────────────┘ └──────────────┘ └────────────┘ │  plan). Codex       │
                                                  │ wrappers; claude -p │
                                                  └─────────────────────┘
-
-  WORKFLOW COMPOSITION (same shape in Claude, Codex, Pi, Grok Build; mechanics differ)
-
-   /agentplan ──────────► /execute-plan ─────────► /rev
-   plan, mutually         implement plan in        one cross-family review:
-   reviewed cross-family  verified commits +       code-simplifier + audit,
-        │                 light per-phase checks   agreed fixes committed
-        └──────────────────────┴───────────┬───────────┘
-                                           ▼
-   /longrun = agentplan → execute-plan → rev → docs → (push → PR) → babysit
-   (each stage independently invokable; rev/babysit never recurse into longrun)
-   /pr-review = read-only correctness review, standalone or via babysit
-                when there is no hosted reviewer or with explicit --shadow
-   Seats and overrides: instructions/model-selection.md "Harness seats".
 ```
+
+## PR review
+
+[Review routing](workflows/longrun.md#review-routing) in a [CodeRabbit opt-in repo](coderabbit/README.md)
+keeps normal local checks on every path.
+
+```
+/longrun <task> → orchestrator chooses reviews before planning
+     │
+     ├─ Trivial, no behaviour change ───────────────────► CI only
+     ├─ Standard ──────────────────► cross-family /rev ─► CI
+     └─ Elevated risk or uncertain ► cross-family /rev ─► CI + one CodeRabbit review
+```
+
+The `coderabbit` PR label requests that review. An intentional skip needs
+no substitute. In repos without a hosted reviewer, nontrivial work gets
+local `/pr-review` alongside CI.
+
+Run `/babysit` on an open PR to watch CI and existing review requests without
+opting into a paid review. Run `/pr-review` for a read-only local review.
+Add [`--shadow`](workflows/babysit.md#shadow-comparison) to `/longrun` or
+`/babysit` to review locally first, blind to hosted results, then compare
+privately without extra hosted spend.
 
 ## How it all fits together
 
