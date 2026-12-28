@@ -111,8 +111,8 @@ coderabbit/       Canonical CodeRabbit path-instruction snippets, copied per rep
 
 ## PR review
 
-[Review routing](workflows/longrun.md#review-routing) in a [CodeRabbit opt-in repo](coderabbit/README.md)
-keeps normal local checks on every path.
+[Review routing](workflows/longrun.md#review-routing) keeps local checks on
+every path. With on-demand reviews, CodeRabbit is the default hosted reviewer.
 
 ```
 /longrun <task> → orchestrator chooses reviews before planning
@@ -122,15 +122,22 @@ keeps normal local checks on every path.
      └─ Elevated risk or uncertain ► cross-family /rev ─► CI + one CodeRabbit review
 ```
 
-The `coderabbit` PR label requests that review. An intentional skip needs
-no substitute. In repos without a hosted reviewer, nontrivial work gets
-local `/pr-review` alongside CI.
+Plain `/babysit` watches CI and existing reviews on an open PR. To request a
+hosted review even on a normally skipped change, name the reviewer in your
+request or pass the same option to either workflow.
 
-Run `/babysit` on an open PR to watch CI and existing review requests without
-opting into a paid review. Run `/pr-review` for a read-only local review.
-Add [`--shadow`](workflows/babysit.md#shadow-comparison) to `/longrun` or
-`/babysit` to review locally first, blind to hosted results, then compare
-privately without extra hosted spend.
+```
+/longrun --reviewer greptile <task>   → Greptile only
+/babysit --reviewer coderabbit        → CodeRabbit only
+/babysit --reviewer both --shadow     → both providers and a blind local review
+```
+
+Only an explicit request for both starts two hosted reviews. Use
+[CodeRabbit opt-in](coderabbit/README.md) and set [Greptile automatic
+reviews](https://www.greptile.com/docs/quickstart) to **Never**.
+[`--shadow`](workflows/babysit.md#shadow-comparison) adds a private local
+comparison without buying another review. For a read-only local review use
+`/pr-review`. Nontrivial work without a hosted integration gets it alongside CI.
 
 ## How it all fits together
 

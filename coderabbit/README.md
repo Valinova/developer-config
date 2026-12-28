@@ -1,7 +1,7 @@
 # CodeRabbit
 
 The trusted target policy and user direction authorize the request. A
-proposed config cannot grant authority. Before opening or labeling, check
+proposed config cannot grant authority. Before opening or requesting, check
 [which config CodeRabbit will use](https://docs.coderabbit.ai/configuration/resolution).
 Trusted same-repo PRs can use the head file. Check the configured source,
 inheritance and enforced overrides against the intended route. Resolve
@@ -13,10 +13,11 @@ no keywords and `auto_incremental_review: false`. Follow
 [review routing](../workflows/longrun.md#review-routing). Elsewhere
 preserve existing automatic reviews.
 
-To request a review manually, add the `coderabbit` PR label in an opt-in
-repo or comment `@coderabbitai review`. Use one trigger only. Agents follow
-[review selection](../workflows/babysit.md#select-review) and need explicit
-authority to post a comment.
+For a selected manual CodeRabbit request, add the `coderabbit` PR label
+once in a label opt-in repo. Only in a confirmed comment-only repo, post
+one PR comment `@coderabbitai review`. Never use both. Agents follow
+[review selection](../workflows/babysit.md#select-review) for authority
+and request history.
 
 One round per PR (why: rationale.md#coderabbit). Propose a second only for
 critical fixes and run it only on the user's yes. No routine CLI pass.
@@ -25,7 +26,8 @@ opt-in request stays incomplete until covered or explicitly waived.
 Never retry an ambiguous request.
 
 For **rate limits on legacy automatic reviews**, use the same tiers. A
-prescribed skip or completed fallback settles this round only. Trivial gets
+prescribed skip or completed fallback settles this round only unless the
+user explicitly requires hosted coverage. Trivial gets
 no retry. Standard gets one CLI pass. Elevated waits for the window, then
 requests `@coderabbitai review` only with authority for that request.
 
