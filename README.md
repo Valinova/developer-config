@@ -112,14 +112,18 @@ review/base.json  Shared hosted review guidance in English and Brazilian Portugu
 ## PR review
 
 [Review routing](workflows/longrun.md#review-routing) keeps local checks on
-every path. With on-demand reviews, CodeRabbit is the default hosted reviewer.
+every path. In opt-in repos, hosted review is off by default.
 
 ```
-/longrun <task> → orchestrator chooses reviews before planning
-     │
-     ├─ Trivial, verified cosmetics or prose ────────────────────────► CI
-     ├─ Standard ───────────────────────────────► cross-family /rev ─► CI
-     └─ Elevated, concrete path to serious harm ► cross-family /rev ─► CI + one CodeRabbit review
+/longrun → provisional tier before planning
+    ├─ Trivial  → verify prose or cosmetics → CI
+    ├─ Standard → proof + cross-family /rev → CI
+    └─ Elevated → proof + cross-family /rev → final decision
+          │
+          What serious failure might still slip through?
+          How could an independent review of this diff catch it?
+          ├─ Both answers concrete → CI + one CodeRabbit review
+          └─ Otherwise             → CI
 ```
 
 Plain `/babysit` watches CI and existing reviews on an open PR. To request a
