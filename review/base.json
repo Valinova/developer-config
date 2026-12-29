@@ -1,0 +1,50 @@
+{
+  "all": [
+    {
+      "en": "- Compare the base with the current PR head. Report defects introduced or exposed by this change. Exclude unchanged problems and code that merely moved. Explicit repository decisions take precedence. Respect documented failure behavior and simplified limits until their upgrade trigger occurs.",
+      "pt": "- Compare a base com a versão atual do PR. Relate defeitos que esta mudança introduziu ou tornou acessíveis. Exclua problemas preexistentes sem mudança e código apenas movido. Decisões explícitas do repositório prevalecem. Respeite o comportamento documentado em caso de falha e os limites de simplificações até que ocorra o gatilho de revisão."
+    },
+    {
+      "en": "- Major or Critical requires showing how a real entry point reaches the defect at the current head despite upstream guards. Give one finding per cause with the changed line, input, reachable path, concrete harm and smallest fix. For races, show a possible failing order. Skip style preferences and speculative safeguards.",
+      "pt": "- Para classificar como Major ou Critical, mostre como uma chamada real chega ao defeito na versão atual apesar das validações anteriores. Faça um comentário por causa, com a linha alterada, a entrada, o caminho alcançável, o dano concreto e a menor correção. Para condições de corrida, mostre uma sequência possível que cause a falha. Ignore preferências de estilo e proteções especulativas."
+    },
+    {
+      "en": "- Find where each rule is decided and check every affected caller. Reuse that owner and remove duplicate decisions, dead code and pass-through wrappers. Avoid speculative abstractions. Require precise types and exhaustive handling. Flag suppressions hiding invalid states.",
+      "pt": "- Identifique onde cada regra é decidida e verifique todos os consumidores afetados. Reutilize essa fonte e elimine decisões duplicadas, código morto e funções que só repassam chamadas. Evite abstrações especulativas. Exija tipos precisos e tratamento de todas as variantes. Aponte supressões que ocultem estados inválidos."
+    },
+    {
+      "en": "- Check permissions at the shared write boundary, including automated callers. Follow state transitions and round trips for lost user input, identity or provenance. Verify that retrying after interruption or success converges without duplicating effects.",
+      "pt": "- Confira as permissões no ponto de gravação comum, inclusive para chamadas automatizadas. Verifique se as transições de estado e os ciclos de gravação e leitura preservam os dados do usuário, a identidade e a origem. Confirme que repetir a operação após interrupção ou sucesso leva ao mesmo resultado sem duplicar efeitos."
+    },
+    {
+      "en": "- Handle legitimate inputs where they fail. Trace invalid states to their producer before proposing guards. Compare receipts and visible results with committed effects. Flag ignored refusals, silent truncation, guessed data, false success and unrecorded failures. Preserve intentional, visible errors.",
+      "pt": "- Trate entradas legítimas onde falham. Rastreie estados inválidos até a origem antes de sugerir validações. Compare as confirmações e os resultados visíveis com os efeitos efetivados. Aponte recusas ignoradas, cortes silenciosos, dados presumidos, falsos sucessos e falhas sem registro. Preserve erros intencionais e visíveis."
+    },
+    {
+      "en": "- Read PR evidence and commit messages before requesting proof. Check that observed outcomes cover the claimed benefit, actual writes and affected callers. Accept earlier evidence where the relevant path and conditions still hold. Distinguish inaccessible evidence from an unverified claim.",
+      "pt": "- Leia as evidências do PR e as mensagens dos commits antes de pedir comprovação. Confira se os resultados observados cobrem o benefício alegado, as gravações reais e os consumidores afetados. Aceite evidências anteriores quando o caminho e as condições relevantes permanecerem válidos. Diferencie evidência inacessível de alegação sem comprovação."
+    }
+  ],
+  "tests": [
+    {
+      "en": "- Request coverage only for a named material failure the suite misses. Prefer extending an existing table with titled cases. For duplication, cite the stronger test to keep and show it catches the same failure. Preserve distinct API, protocol, configuration, storage, migration, security, permission and money contracts.",
+      "pt": "- Peça cobertura apenas para uma falha relevante e específica que escape à suíte. Prefira ampliar uma tabela existente com casos nomeados. Ao apontar duplicação, cite o teste mais forte a manter e mostre que ele detecta a mesma falha. Preserve contratos distintos de API, protocolo, configuração, armazenamento, migração, segurança, permissão e valores monetários."
+    },
+    {
+      "en": "- Match each test's claim to observable effects and independent expectations. Flag self-comparisons, mirrored constants, known bugs asserted as correct and production source text used as proof. Exercise the real rule with domain inputs. Mock only external boundaries. Reject fixtures that supply the behavior or production hooks added solely for tests.",
+      "pt": "- Compare o que cada teste promete com efeitos observáveis e expectativas independentes. Aponte comparações de um valor consigo mesmo, constantes copiadas, erros conhecidos tratados como corretos e código-fonte de produção usado como prova textual. Exercite a regra real com entradas do domínio. Simule apenas fronteiras externas. Rejeite dados de teste que antecipem o comportamento e pontos de acesso em produção criados só para testes."
+    },
+    {
+      "en": "- Look for evidence that changed tests failed for the intended reason before the fix or under a deliberate break. Verify that negative controls reach the named guard. Shared harness or mock changes need evidence from another consumer outside the original happy path.",
+      "pt": "- Procure evidências de que os testes alterados falharam pelo motivo previsto antes da correção ou com uma falha induzida. Confira se os controles negativos chegam à validação indicada. Mudanças na infraestrutura de testes ou em simulações compartilhadas precisam de evidências de outro consumidor fora do cenário de sucesso original."
+    },
+    {
+      "en": "- Preserve deliberate stale inputs and race cases. Verify ordering with signals or controlled clocks. Avoid elapsed-time assertions. Finish or cancel pending work before restoring mocks. Keep deterministic tests free of live external calls and real credentials. Separate approved live verification.",
+      "pt": "- Preserve casos deliberados de dados desatualizados e condições de corrida. Confira a ordem com sinais ou relógios controlados. Evite asserções baseadas no tempo real decorrido. Conclua ou cancele tarefas pendentes antes de restaurar as simulações. Mantenha os testes determinísticos livres de chamadas externas reais e credenciais reais. Separe as verificações autorizadas em ambiente real."
+    },
+    {
+      "en": "- Verify one-time operations by reading back the result. Retire rehearsal tests with the operation and require a retirement condition for legacy compatibility tests.",
+      "pt": "- Verifique operações de execução única relendo o resultado. Remova os testes de ensaio junto com a operação e exija uma condição de retirada para os testes de compatibilidade com dados legados."
+    }
+  ]
+}

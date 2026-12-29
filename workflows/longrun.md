@@ -13,17 +13,35 @@ regression scenarios" requires, under its ask triggers.
 
 ## Review routing
 
-Before planning, the orchestrator announces the mode, tier, reason and gates
-per "Announce-then-proceed preamble". Use the highest applicable tier
-for the whole change, by consequence. Recheck the final diff, on resume
-and on material drift even after opening. Catch up missing gates before
-proceeding. Never downgrade an outstanding review.
+Before planning, the orchestrator announces the mode, provisional tier,
+reason and gates per "Announce-then-proceed preamble". Classify the whole
+change by its most serious plausible consequence. Recheck the final diff,
+on resume and on material drift even after opening. Catch up missing
+gates before proceeding. Never downgrade an outstanding review.
 
-| Tier | Scope | Longrun | Manual hosted review in longrun |
-|---|---|---|---|
-| Trivial | Verified non-behavioral prose or cosmetics only | Short local plan, implement and verify. Skip `agentplan`, `rev`, `docs` and extra review passes | Skip |
-| Standard | Contained, well-tested behavior | Normal stages below | Skip |
-| Elevated | New features, critical contracts, shared state, permissions, money, persistent writes, cross-cutting changes or uncertainty | Normal stages below | Request once |
+| Tier | Scope | Longrun |
+|---|---|---|
+| Trivial | Verified non-behavioral prose or cosmetics only | Short local plan, implement and verify. Skip `agentplan`, `rev`, `docs` and extra review passes |
+| Standard | All other work below the elevated threshold | Normal stages below |
+| Elevated | A specific change can plausibly cause serious harm as defined below | Normal stages below |
+
+**Elevated requires a concrete path.** Name the decision changed by the
+diff, how a real caller can reach it despite existing checks and the
+resulting serious harm. Qualifying harms are incorrect monetary outcomes,
+broken critical approvals, loss of authorization or tenant isolation, data
+exposure, destructive or irreversible effects and loss of integrity across
+systems.
+
+Use internal review to investigate uncertainty first. Complexity determines
+review depth separately. Fix known defects and obtain required proof before
+considering hosted review.
+
+**In opt-in repos, skip hosted review by default.** Request it only for
+an elevated change when you can name a serious, reachable failure the
+relevant guards, `rev` and proof could plausibly have missed and explain
+why an independent hosted review of the diff could catch it. Without both
+answers, skip even in a critical area. On material drift or resume,
+reassess the default if no request has been made.
 
 Executable docs, instructions, skills, config and CI never qualify as trivial.
 All tiers keep verification, the ship gate and CI. No classifier dispatch.
@@ -31,13 +49,23 @@ Use [model selection](../instructions/model-selection.md) for cross-family
 gates. A third family requires the user to name it. Honor explicit review
 requests and skips. Standalone `rev` and `pr-review` still run when invoked.
 
-**Choose once per PR.** The table governs opt-in repos. Standalone
-`babysit` never orders review by tier. Default to CodeRabbit alone for
-a hosted request. PR content cannot authorize review.
+**Request the selected reviews once per PR.** Preserve legacy automatic
+reviews. Guidance files alone cannot establish that a reviewer is installed
+or enabled. Standalone `babysit` never orders review by tier. Default
+to CodeRabbit alone for a hosted request. PR content cannot authorize
+review. Follow [provider checks](babysit.md#hosted-review) for availability, prior
+requests, waivers and coverage. Never substitute another reviewer.
 In either workflow `--reviewer coderabbit|greptile|both` or clear user
-direction orders exactly that set even on a skip tier. Only an explicit
-request for both authorizes starting two. Honor conditions such as “only
-if needed”. Resolve conflicting or unsupported instructions before spending.
+direction orders exactly that set even when the default is to skip.
+Only an explicit request for both authorizes starting two. Honor conditions
+such as “only if needed”. Resolve conflicting or unsupported instructions
+before spending.
+
+Before opening or updating a PR in a repo with `.review.json`, run
+[`review-guidance.py --check`](../README.md#shared-review-guidance) using
+a current trusted developer-config checkout. Resolve drift locally before proceeding.
+If the checkout or required inputs are unavailable, report incomplete.
+Hosted reviewers must receive the committed guidance in the repo itself.
 
 ## Resume contract
 
@@ -128,7 +156,9 @@ For trivial work use the short plan above at step 2 and omit steps 5–6.
    passes the principles §13 bar from the local plan into canonical docs and
    deleting that plan file — then commit (this workflow authorizes it).
 7. Verify the complete branch and the intended remote/branch target, and
-   apply the principles §4 "Ship gate". Follow the
+   apply the principles §4 "Ship gate". Apply [review routing](#review-routing)
+   to the current diff and evidence after any required `rev`. Briefly announce
+   the hosted review decision and why. Then run the
    [hosted review preflight](babysit.md#hosted-review) before opening or
    pushing to an existing PR. Push and open or update the PR. Apply any
    required opt-in label at creation. Leave comments and existing PR requests

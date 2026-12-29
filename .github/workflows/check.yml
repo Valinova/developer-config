@@ -48,6 +48,7 @@ jobs:
       - run: python3 always/scripts/test_pr_review.py
       - run: python3 always/scripts/test_remote_code_guard.py
       - uses: oven-sh/setup-bun@v2
+      - run: python3 always/scripts/test_review_guidance.py
       - run: bun pi/tests/destructive-guard.test.ts
       - run: bun pi/tests/bash-timeout-guard.test.ts
       - run: bun test claude/mods/diagrams/tests/mermaid.test.ts

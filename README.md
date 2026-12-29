@@ -67,7 +67,7 @@ grok/             model-defaults.md (Grok Build card); skills/: stubs over workf
 pi/               model-defaults.md (Pi card), settings, subagents, role agents,
                   extensions + tests; skills/: stubs over workflows/.
 hermes/           model-defaults.md; skills/: the /longrun family stubs; scripts/.
-coderabbit/       Canonical CodeRabbit path-instruction snippets, copied per repo.
+review/base.json  Shared hosted review guidance in English and Brazilian Portuguese.
 ```
 
 ## Architecture at a glance
@@ -112,14 +112,18 @@ coderabbit/       Canonical CodeRabbit path-instruction snippets, copied per rep
 ## PR review
 
 [Review routing](workflows/longrun.md#review-routing) keeps local checks on
-every path. With on-demand reviews, CodeRabbit is the default hosted reviewer.
+every path. In opt-in repos, hosted review is off by default.
 
 ```
-/longrun <task> → orchestrator chooses reviews before planning
-     │
-     ├─ Trivial, no behaviour change ───────────────────► CI only
-     ├─ Standard ──────────────────► cross-family /rev ─► CI
-     └─ Elevated risk or uncertain ► cross-family /rev ─► CI + one CodeRabbit review
+/longrun → provisional tier before planning
+    ├─ Trivial  → verify prose or cosmetics → CI
+    ├─ Standard → proof + cross-family /rev → CI
+    └─ Elevated → proof + cross-family /rev → final decision
+          │
+          What serious failure might still slip through?
+          How could an independent review of this diff catch it?
+          ├─ Both answers concrete → CI + one CodeRabbit review
+          └─ Otherwise             → CI
 ```
 
 Plain `/babysit` watches CI and existing reviews on an open PR. To request a
@@ -138,6 +142,41 @@ and coverage.
 [`--shadow`](workflows/babysit.md#shadow-comparison) adds a private local
 comparison without buying another review. For a read-only local review use
 `/pr-review`. Nontrivial work without a hosted integration gets it alongside CI.
+
+### Shared review guidance
+
+`review/base.json` distills [principles](instructions/principles.md) and
+[testing](instructions/testing.md) for both hosted reviewers. Keep the two
+languages aligned and all project details in each consuming repo's
+`.review.json`. Hosted reviewers read committed files in that repo.
+They cannot follow symlinks into this checkout. Guidance files alone
+establish neither installation nor review settings. Legacy automatic
+reviews still follow [provider checks](workflows/babysit.md#hosted-review).
+
+For initial setup, set `language` (`en` or `pt`), `all` (local rules),
+`tests` (an object with a `path` glob and `instructions`) and optional
+`docs` (rules for `docs/**`) in `.review.json`.
+Move existing local guidance into those fields. In `.coderabbit.yaml`
+place these markers under `reviews` and start with no `.greptile/rules.md`.
+
+```yaml
+reviews:
+  path_instructions:
+    # BEGIN shared-review
+    # END shared-review
+```
+
+After changing the shared rules or generator, refresh each consuming
+repo. For a local rule change, refresh just that repo. Run from the
+consumer's root against a current trusted developer-config checkout.
+
+```sh
+python3 ~/Development/developer-config/always/scripts/review-guidance.py .
+python3 ~/Development/developer-config/always/scripts/review-guidance.py --check .
+```
+
+Review and commit both generated outputs with any local input changes.
+Before opening or updating a PR, run the second command to check for drift.
 
 ## How it all fits together
 
