@@ -55,8 +55,7 @@ eight. Pace concurrency to the machine; finders and verifiers run no suites.
    full check plus the full unit suite, which matters because tests that
    slice source text can anchor on deleted comments. Re-anchor such a test on
    code; do not restore the comment. Push, open the PR with list C and the
-   decisions taken, and babysit. CodeRabbit skips PRs above 300 files; the
-   guard and the verifiers are the review.
+   decisions taken, and babysit.
 5. **PR 2: code fixes.** Implement list A in lanes with exclusive file
    ownership, one commit per concern, each independently green. Run `rev`,
    then the gate. Open the PR against PR 1's branch and babysit. CI may run

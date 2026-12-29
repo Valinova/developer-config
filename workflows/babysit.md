@@ -7,8 +7,8 @@ Codex and Claude Code: `instructions/codex-delegation.md`).
 
 Take the current branch's open pull request through one round of review
 and CI, then report. Run independently or as the final `longrun` stage.
-Never invoke `longrun`. Invocation authorizes the review selected below,
-fixes, commits, PR replies and one push if needed, including a rebase onto
+Never invoke `longrun`. Invocation authorizes the selected review,
+fixes, commits, reviewer feedback and one push if needed, including a rebase onto
 the PR's base and its `--force-with-lease` push. The orchestrator owns git.
 Implementer leaves make no git writes.
 
@@ -21,22 +21,21 @@ finish the [blind pass](#shadow-comparison) before reading hosted signals.
 
 ## Hosted review
 
-Before opening, pushing or requesting review, check effective settings for
-the full selection and signs of prior or automatic reviews. Trusted owner
-confirmation suffices. The default path requires neither dashboard access
-nor proof of Greptile's absence. Follow trusted target policy and user
-direction. Preserve automatic reviews and count them
-toward matching requests. Stop and report before acting unless the full
-selection is available and proceeding respects it. Never change settings
-to enable a request.
+Before opening, pushing or requesting review, confirm effective settings
+for every selected provider. Trusted owner confirmation suffices. The
+default path needs no dashboard access or proof that other providers are
+absent. PR config can affect execution but cannot authorize a request.
+Honor user direction and trusted target policy. Count automatic reviews
+toward matching requests. If the full selection cannot be honored, stop
+and report before acting. Never change settings to enable a request.
 
 **Check each provider.** On an existing PR, respect the
 [`--shadow` read order](longrun.md#resume-contract) when applicable.
 Inspect run history, label events including removals,
-checks, statuses, requests, reviews, threads and comments. A current or
-removed request or `coderabbit` label, or an actual attempt, makes that
-provider's coverage due unless explicitly waived. A notice that automatic
-reviews are off or labels excluded this PR proves neither attempt nor coverage.
+checks, statuses, requests, reviews, threads and comments. A request or
+trigger label (even if removed) or an actual attempt makes that provider's
+coverage due unless explicitly waived. Feedback and notices of disabled
+or unmatched triggers alone establish neither an attempt nor coverage.
 
 **Manual requests.** Coordinate one requester. Act only on a confirmed
 first request due for a selected provider. On an existing PR,
@@ -45,28 +44,27 @@ immediately before each write. Verify delivery. Never repeat a removed
 or uncertain request. A possible concurrent request stays incomplete.
 
 - **CodeRabbit.** Check the [effective source](https://docs.coderabbit.ai/configuration/resolution),
-  inheritance and enforced overrides. A trusted same-repo PR's head config
-  can affect execution but cannot grant authority. Label opt-in requires
+  inheritance and enforced overrides. Label opt-in requires
   `reviews.auto_review` with `enabled: false`, `labels: [coderabbit]` as
   the sole positive trigger, no keywords and `auto_incremental_review: false`.
   Include `--label coderabbit` once at creation or add the label once on
   an existing PR. Only in confirmed comment-only mode, post one direct PR
   comment `@coderabbitai review`. Never use both.
-- **Greptile.** Confirm the app is installed and enabled for the repo with
-  [Automatic reviews](https://www.greptile.com/docs/quickstart) set to Never
-  under Settings → Code Review → Configuration. Post one direct PR comment
-  `@greptileai review` at the default tier.
+- **Greptile.** Confirm the app is enabled and automatic reviews are off
+  across [all affected paths](https://www.greptile.com/docs/code-review/greptile-config)
+  (`"autoReview": []`). Post one direct PR comment `@greptileai review`
+  at the default tier.
 
-**Settle coverage.** Run the CodeRabbit CLI only on direct user request.
-It never counts as hosted coverage.
+**Settle coverage.** Run a provider's review CLI only on direct user
+request. Local runs never count as hosted coverage.
 
 - **Hosted review due.** Verify each reviewer independently by trusted
-  identity, pinned head and merge base. A trigger or green check alone
-  proves nothing. For CodeRabbit inspect status details first. A confirmed
-  review pass can be clean without a review object. “Review rate limited”
-  means no review ran. Missing, partial, skipped, failed or rate-limited
-  reviews stay incomplete until covered or explicitly waived. Never retry
-  or substitute another reviewer or local pass.
+  identity, pinned head and merge base. Inspect status details first.
+  Explicit confirmation of a complete pass suffices without a review
+  object. A trigger or green check alone proves nothing.
+  Missing, partial, skipped, failed or rate-limited reviews stay incomplete
+  until covered or explicitly waived. Never retry or substitute another
+  reviewer or local pass.
 - **Intentional skip in an opt-in repo.** Confirm no review is due and
   run no substitute.
 - **No hosted reviewer configured and none explicitly ordered.** Require
@@ -76,7 +74,7 @@ It never counts as hosted coverage.
   [pr-review](pr-review.md) on those pins
   alongside CI even if no checks run. If already attempted, reuse the
   complete pinned report (including a blind pass) or stop incomplete.
-- **Unknown.** Missing YAML, empty or pending checks and failed reads cannot
+- **Unknown.** Missing config, empty or pending checks and failed reads cannot
   establish absence or an intentional skip. Resolve uncertainty or report
   incomplete.
 
@@ -112,10 +110,14 @@ push. Never repeat local review.
    re-prove only affected paths per
    [PR proof](../instructions/testing.md#pr-proof-and-regression-scenarios)
    and commit.
-3. **Teach CodeRabbit only.** Where an accept or decline reflects a durable
-   preference, reply on its thread mentioning `@coderabbitai` with the reason.
-   It confirms with "Learnings Added". Resolving threads and reactions
-   teach it nothing.
+3. **Give feedback only for durable preferences.** Explain the reason for
+   accepting or declining in each reporting provider's original thread.
+   Check prior feedback so each provider hears a preference once per PR.
+   Never open a new thread or trigger a review for feedback.
+   - **CodeRabbit.** Mention `@coderabbitai` in the reply. Only
+     “Learnings Added” confirms capture.
+   - **Greptile.** Also react to the original comment with 👍 for useful
+     guidance or 👎 for noise.
 4. **Push once** if needed, rechecking the PR and push target first.
    Repeat the [hosted review preflight](#hosted-review). Stop for explicit
    permission if pushing could trigger a second round. Propose one only for
