@@ -5,18 +5,20 @@ description: Profiles and improves runtime performance when the user invokes /pe
 
 # Performance
 
-Trace → measure → change one thing → verify → profile again.
+Rank journeys → measure → change one thing → verify → rank again.
 
 Follow the user's scope and priorities. For an audit only, measure and
 report without editing. Honor repo rules and approval boundaries.
 Follow `~/Development/developer-config/instructions/testing.md`, including
-browser proof for visible changes.
+browser proof for visible changes. When using a goal, include the original
+scope and stopping criteria below in its objective.
 
 `/performance` alone never authorizes a commit, push or PR. If the user
 requests PR delivery, follow the Iterative gates in
 `~/Development/developer-config/workflows/longrun.md` within the granted
 authority. Use a scope note in place of phased `agentplan` and run
-cross-family `rev` before opening the PR.
+cross-family `rev` before opening the PR. Give that review the evidence for
+stopping and ask it to challenge missed high-impact journeys alongside the diff.
 
 ## Time and check-ins
 
@@ -32,13 +34,15 @@ and hard stops. If blocked or out of useful work, explain any shortfall.
 
 ## Improvement loop
 
-1. **Find the hot paths.** Within the user's priorities, rank journeys by
-   frequency and cost using available, already authorized usage and timing
-   data. Where evidence is missing, infer key journeys from the app and say
-   what you inferred. No telemetry setup is needed. Trace independent paths
-   in parallel with subagents where useful. Profile realistic actions and
-   data sizes from entry to usable result. Weigh likely savings in time,
-   bytes or calls against regression risk and maintenance cost.
+1. **Measure the strongest open lead.** In the existing working or scope
+   note, keep a short ranked list of high-impact journeys with measurements,
+   outcomes and open leads. Rank by frequency and cost using available,
+   already authorized usage and timing data. Fill gaps with explicit
+   inferences from the product. No telemetry setup is needed. Trace independent
+   paths in parallel with subagents where useful. Profile the top lead at
+   realistic data sizes from entry to usable result, including everyday repeat
+   actions and the next step. Weigh savings in time, bytes or calls against
+   risk and maintenance cost.
 2. **Pin behavior before editing.** Capture outputs and side effects at the
    changed owner's boundary and its affected callers. Prefer deleting needless
    work at the source. Before narrowing a subscription or caching a result,
@@ -50,14 +54,25 @@ and hard stops. If blocked or out of useful work, explain any shortfall.
    whole path for costs shifted to the next action. Exercise real edits,
    refreshes with changed data under the same ID, invalidation and sibling
    paths as applicable. Verify updates appear without forcing a reload.
-4. **Re-profile after every attempt.** Use each result, including a failed
-   hypothesis, to find the next bottleneck. Drop changes that regress behavior,
-   lack a measurable benefit or leave freshness unproven.
+4. **Rank again after every attempt, including failures.** Drop changes
+   that regress behavior, lack a measurable benefit or leave freshness
+   unproven. Compare new leads with all unresolved ones across the original
+   scope.
 
-Stop when a narrow request is met. For broader work, check the next most
-important journey in scope before concluding that no meaningful low-risk
-gains remain.
+## When to stop
 
-Report comparable before and after numbers with units, what stayed correct,
-what failed to pay off, and the evidence for stopping or any limits on proof.
-Distinguish estimates from measurements.
+Stop when a narrow request is met. For broad work, **before final review,
+push, PR or declaring completion**, account for each high-impact journey
+with a representative measurement and outcome or a specific safety or access
+blocker. If one approach is risky, look for a safe probe on that journey
+first. Code inspection, passing tests and a ready patch cannot establish
+diminishing returns.
+
+Return to step 1 while a plausible high-value lead remains safe to measure
+or pursue. Stop early once none remain. If a time limit or check-in interrupts
+the loop, report incomplete coverage and what remains.
+
+Report comparable before and after figures with units, what stayed correct,
+what failed to pay off and any limits on proof. Distinguish estimates from
+measurements. Briefly explain why you stopped and name the strongest
+remaining alternative, if any.
