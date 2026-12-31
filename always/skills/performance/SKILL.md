@@ -34,15 +34,16 @@ and hard stops. If blocked or out of useful work, explain any shortfall.
 
 ## Improvement loop
 
-1. **Measure the strongest open lead.** In the existing working or scope
-   note, keep a short ranked list of high-impact journeys with measurements,
-   outcomes and open leads. Rank by frequency and cost using available,
-   already authorized usage and timing data. Fill gaps with explicit
-   inferences from the product. No telemetry setup is needed. Trace independent
-   paths in parallel with subagents where useful. Profile the top lead at
-   realistic data sizes from entry to usable result, including everyday repeat
-   actions and the next step. Weigh savings in time, bytes or calls against
-   risk and maintenance cost.
+For broad work, **before the first edit**, rank high-impact journeys by
+frequency and cost in the existing working or scope note. Start from the
+user's priorities and available, already authorized usage and timing data.
+Where evidence is missing, state which core workflows you inferred from the
+product. Briefly justify any important exclusions. No telemetry setup is needed.
+
+1. **Measure the strongest open lead.** Trace independent paths in parallel
+   with subagents where useful. Profile realistic data sizes from entry to
+   usable result, including everyday repeat actions and the next step.
+   Weigh savings in time, bytes or calls against risk and maintenance cost.
 2. **Pin behavior before editing.** Capture outputs and side effects at the
    changed owner's boundary and its affected callers. Prefer deleting needless
    work at the source. Before narrowing a subscription or caching a result,
@@ -56,17 +57,18 @@ and hard stops. If blocked or out of useful work, explain any shortfall.
    paths as applicable. Verify updates appear without forcing a reload.
 4. **Rank again after every attempt, including failures.** Drop changes
    that regress behavior, lack a measurable benefit or leave freshness
-   unproven. Compare new leads with all unresolved ones across the original
-   scope.
+   unproven. Keep measurements and outcomes in the same short note. Carry
+   every open lead forward and rank it alongside new ones.
 
 ## When to stop
 
 Stop when a narrow request is met. For broad work, **before final review,
 push, PR or declaring completion**, account for each high-impact journey
 with a representative measurement and outcome or a specific safety or access
-blocker. If one approach is risky, look for a safe probe on that journey
-first. Code inspection, passing tests and a ready patch cannot establish
-diminishing returns.
+blocker. Where material cost remains, measure which stage or work dominates
+and probe plausible safe ways to remove it, or name what prevents that
+probe. Ruling out one risky idea leaves the journey open. Code inspection,
+passing tests and a ready patch cannot establish diminishing returns.
 
 Return to step 1 while a plausible high-value lead remains safe to measure
 or pursue. Stop early once none remain. If a time limit or check-in interrupts
