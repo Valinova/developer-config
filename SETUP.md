@@ -330,11 +330,9 @@ those owners. The exception is `local/skills/<name>`: gitignored, machine-owned
 skills that stay out of this public repo, linked by hand into the harnesses that
 want them; the checker reports those links as foreign, not drift.
 
-The shared set is `browser-test`, `ci-speed`, `clearcut-review`, `code-simplifier`, `com`, `comall`,
-`comment-audit`, `convex-mcp`, `docs`, `no-use-effect`, `retro`, `security-audit`, `simplicity-audit`, and `ui-review` — all fourteen linked into
-Claude, Codex, Pi, and Grok Build (and mounted in Antigravity via `skills.json`). Keep this list current when adding a shared
-skill: a skill nobody enumerates is a skill nobody links (`code-simplifier` sat
-unlinked in every harness for exactly that reason).
+Run `python3 always/scripts/check-wiring.py` to discover shared skills under
+`always/skills/`. Create each missing symlink at the reported path, then
+rerun the checker to verify the links.
 
 For a workflow that is also a slash command or Pi prompt, the **`SKILL.md` is
 canonical**. Shared command links target `always/skills/<name>/SKILL.md`;
