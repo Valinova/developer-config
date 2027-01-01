@@ -37,7 +37,7 @@ The repo is cloned at `~/Development/developer-config` on every machine
 | global `playwright` (`pnpm add -g playwright`; where Google Chrome is missing, `playwright install chrome`) | install | imported by `always/scripts/lib/playwright-walk.mjs`, which launches the system Google Chrome |
 | global `agent-browser` (`pnpm add -g agent-browser`) | install | drives the system Google Chrome, so skip `agent-browser install` where Chrome exists (`agent-browser doctor` checks) |
 | shell rc (`~/.bashrc` / `~/.zshrc`) | merge | `alias claude-pw='claude --mcp-config ~/.claude/mcp/playwright.json'` and `alias claude-pw-headed='PLAYWRIGHT_MCP_BROWSER_CONFIG=~/.claude/mcp/playwright-browser-headed.json claude --mcp-config ~/.claude/mcp/playwright.json'`; `alias claude='claude --settings "{\"enableArtifact\":false}"'` (Artifact costs ~13K tokens; `\claude` turns it on for a session); `export AGY_CLI_AUTO_COMPACT_OVERRIDE=400K` (Antigravity CLI auto-compact threshold, matching Claude's 400K); the `npm`/`pnpm`/`bun` guard functions that refuse `@openai/codex`; preserve everything else |
-| Codex CLI (`brew install --cask codex`; update with `brew upgrade --cask codex`, which Codex's own update prompt also runs) | install | Homebrew only: outside the 48 h package-manager cooldown, and one copy instead of one per nvm Node version. Upgrade with no Codex run in flight: the upgrade deletes the old version's folder, so a running session's next helper launch fails |
+| Codex CLI (`brew install --cask codex`; update with `brew upgrade --cask codex`, which Codex's own update prompt also runs) | install | Homebrew only: outside the 48 h package-manager cooldown, and one copy on the machine. Upgrade with no Codex run in flight: the upgrade deletes the old version's folder, so a running session's next helper launch fails |
 | `~/.pi/agent/settings.json` | symlink | `pi/settings.json` |
 | `~/.pi/agent/APPEND_SYSTEM.md` | symlink | `pi/model-defaults.md` |
 | `~/.pi/agent/mcp.json` Convex entry | merge | Add the machine-owned `mcpServers.convex` entry described below; preserve unrelated servers |
@@ -309,9 +309,37 @@ It runs from the user crontab every 5 minutes; on a new machine add this line wi
 `*/5 * * * * $HOME/.claude/scripts/reap-orphan-mcp.sh`.
 Global `agent-browser` and `playwright` stay current through a daily crontab line. `--latest` is required: plain `update` stays inside the installed range, and caret ranges on `0.x` packages never cross a minor version. The pnpm `minimumReleaseAge` cooldown still applies to every update:
 `0 9 * * * PNPM_HOME=$HOME/.local/share/pnpm PATH=$HOME/.local/share/pnpm/bin:/usr/bin:/bin pnpm update -g --latest agent-browser playwright >> $HOME/.local/state/pnpm-global-update.log 2>&1`.
-macOS crontab needs Full Disk Access; use a LaunchAgent instead (it also runs a slot missed during sleep): `~/Library/LaunchAgents/local.pnpm-global-update.plist` running `pnpm update -g --latest agent-browser playwright` daily at 09:00 via `StartCalendarInterval`, with `PNPM_HOME=$HOME/Library/pnpm` and the same log, loaded with `launchctl bootstrap gui/$(id -u) <plist>`. Its pnpm path names the nvm Node version, as do the `~/.local/bin/{node,npm,npx}` symlinks that non-nvm shells use; repoint both after every Node upgrade, and run `corepack enable pnpm` on the new version.
+macOS crontab needs Full Disk Access; use a LaunchAgent instead (it also runs a slot missed during sleep): `~/Library/LaunchAgents/local.pnpm-global-update.plist` running `pnpm update -g --latest agent-browser playwright` daily at 09:00 via `StartCalendarInterval`, with `PNPM_HOME=$HOME/Library/pnpm` and the same log, loaded with `launchctl bootstrap gui/$(id -u) <plist>`. Its pnpm is Homebrew's.
 On Linux, Chrome has no self-updater, and unattended-upgrades skips Google's apt repo by default. Allow it:
 `echo 'Unattended-Upgrade::Origins-Pattern { "origin=Google LLC"; };' | sudo tee /etc/apt/apt.conf.d/51unattended-upgrades-chrome`.
+
+### Node: one copy per major
+
+`.nvmrc` in each repo names the major; the machine keeps one current copy of each and runs the right one. `always/node/` is the source, and `install.sh` copies it onto the machine, so a pull never changes what runs: after a change there, read the diff and run it again. `update-node.sh` owns which majors, the 48 h cooldown, the signature check and the removal of every other copy. On Windows this runs inside WSL, with repos under `~/`, never `/mnt/c`.
+
+- No other Node manager (nvm, fnm, Homebrew, `apt`): a second copy would go without updates and could shadow this one.
+- Global tools go in `pnpm add -g`, never `npm install -g`, which puts them inside a Node copy that the updater replaces.
+- Node no longer ships Corepack, so pnpm is installed on its own; it still runs each repo's `packageManager` version.
+- An update that fails on an unknown signer means Node added a releaser. Add that key to `release-keys.asc` only after its fingerprint matches https://github.com/nodejs/node#release-keys, then run `install.sh` again.
+
+`~/.local/bin` comes first on `PATH`. macOS (runs daily and at login; log in `~/.local/state/update-node.log`, and a notification on failure):
+
+```sh
+brew install gnupg pnpm
+mkdir -p "$(brew --prefix)/etc/homebrew"
+echo 'HOMEBREW_FORBIDDEN_FORMULAE="node node@22 node@24 node@26"' >> "$(brew --prefix)/etc/homebrew/brew.env"
+~/Development/developer-config/always/node/install.sh
+```
+
+Linux and WSL (runs daily, or at the next start when that was missed; no notification, so check `journalctl --user -u update-node`). WSL needs `systemd=true` under `[boot]` in `/etc/wsl.conf`:
+
+```sh
+sudo apt install -y curl gpg gpgv lsof libatomic1
+~/Development/developer-config/always/node/install.sh
+npm install -g --prefix ~/.local --min-release-age=2 --ignore-scripts pnpm
+```
+
+Validate any machine with `always/node/install.sh --check`.
 
 ### Skills — the shared workflow primitive
 
@@ -409,6 +437,7 @@ a second owner; a deliberate override must be labeled as one).
 - Start with the read-only checker below. Pi startup, including `pi --help`,
   can install configured packages; use `PI_OFFLINE=1` for Pi diagnostics.
 - [ ] `python3 always/scripts/check-wiring.py` exits 0.
+- [ ] `always/node/install.sh --check` prints `ok`.
 - [ ] `python3 always/scripts/check-workflow-stubs.py` exits 0 (every delivery-skill stub points at an existing `workflows/*.md`).
 - [ ] `~/.codex/AGENTS.md` resolves to `codex/AGENTS.md`; `python3 always/scripts/check-wiring.py --check` exits 0.
 - [ ] `~/.codex/config.toml` retains all machine-owned settings after merging.

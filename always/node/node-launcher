@@ -1,0 +1,25 @@
+#!/bin/sh
+# Installed by install.sh and linked as ~/.local/bin/{node,npm,npx}. Runs the one copy of the major that the nearest .nvmrc names, so
+# terminals, agents and background jobs agree without a shell hook. An exact pin (24.19.0) also gets that one copy.
+default=26
+
+dir=$PWD
+pin=
+while :; do
+  if [ -r "$dir/.nvmrc" ]; then
+    read -r pin < "$dir/.nvmrc" || : # no trailing newline still sets pin
+    break
+  fi
+  [ -n "$dir" ] || break
+  dir=${dir%/*}
+done
+
+major=${pin:-$default}
+major=${major#v}
+major=${major%%.*}
+bin=$HOME/.local/share/node/$major/bin/${0##*/}
+if [ ! -x "$bin" ]; then
+  echo "${0##*/}: ${dir}/.nvmrc asks for Node '${pin:-$default}', which this machine does not keep (~/.local/share/node/update-node.sh lists the majors)" >&2
+  exit 127
+fi
+exec "$bin" "$@"

@@ -1,0 +1,6 @@
+[Unit]
+Description=Keep one current Node per major
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/share/node/update-node.sh

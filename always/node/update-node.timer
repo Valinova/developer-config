@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily Node update
+
+[Timer]
+OnCalendar=*-*-* 08:45
+# Runs a time missed while the machine (or WSL) was off as soon as it is back.
+Persistent=true
+
+[Install]
+WantedBy=timers.target
